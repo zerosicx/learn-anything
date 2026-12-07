@@ -1,0 +1,31 @@
+{
+  "kind": "quiz",
+  "slug": "work-style",
+  "title": "Work-style assessment",
+  "description": "Six questions that place you in one of four work archetypes.",
+  "category": "software-engineering",
+  "format": "interactive",
+  "tags": ["Self-Assessment", "Productivity"],
+  "publishedAt": "2026-02-01",
+  "questions": [
+    {
+      "prompt": "A new project lands on your desk. What do you do first?",
+      "options": {
+        "A": "Draft a plan and break it into tasks.",
+        "B": "Dig into the data and the constraints.",
+        "C": "Call the people who'll be affected.",
+        "D": "Sketch the end state you want."
+      }
+    }
+  ],
+  "results": {
+    "organizer": {
+      "title": "The Organizer",
+      "icon": "list-checks",
+      "description": "You turn ambiguity into plans and keep work moving.",
+      "strengths": ["Planning", "Follow-through"],
+      "growth": ["Staying flexible when plans change"],
+      "tips": ["Timebox planning so it doesn't crowd out doing."]
+    }
+  }
+}
