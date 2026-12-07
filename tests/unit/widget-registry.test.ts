@@ -7,6 +7,10 @@ describe("widget registry", () => {
     expect(Object.keys(widgetRegistry)).toContain("dsa:array");
   });
 
+  it("registers the work-style quiz widget", () => {
+    expect(Object.keys(widgetRegistry)).toContain("quiz:work-style");
+  });
+
   it("uses namespaced <group>:<name> keys", () => {
     for (const key of Object.keys(widgetRegistry)) {
       expect(key).toMatch(/^[a-z0-9-]+:[a-z0-9-]+$/);

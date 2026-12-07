@@ -2,30 +2,168 @@
   "kind": "quiz",
   "slug": "work-style",
   "title": "Work-style assessment",
-  "description": "Six questions that place you in one of four work archetypes.",
+  "description": "Six questions that place you in one of four work archetypes: Organizer, Analyst, Connector or Visionary.",
   "category": "software-engineering",
   "format": "interactive",
   "tags": ["self-assessment", "productivity"],
   "publishedAt": "2026-02-01",
   "questions": [
     {
-      "prompt": "A new project lands on your desk. What do you do first?",
+      "prompt": "When starting a new project, what's your first instinct?",
       "options": {
-        "A": "Draft a plan and break it into tasks.",
-        "B": "Dig into the data and the constraints.",
-        "C": "Call the people who'll be affected.",
-        "D": "Sketch the end state you want."
+        "A": "Create a detailed timeline and checklist with milestones",
+        "B": "Research the problem thoroughly and analyze existing data",
+        "C": "Reach out to team members to understand their strengths and needs",
+        "D": "Brainstorm the big vision and what success looks like"
+      }
+    },
+    {
+      "prompt": "How do you handle a sudden change in project direction?",
+      "options": {
+        "A": "Quickly restructure the plan and update all documentation",
+        "B": "Evaluate the data behind the change to understand implications",
+        "C": "Check in with the team to see how everyone is feeling about it",
+        "D": "Get excited about the new possibilities and start ideating"
+      }
+    },
+    {
+      "prompt": "What frustrates you most in a team setting?",
+      "options": {
+        "A": "Missed deadlines and lack of clear processes",
+        "B": "Decisions made without evidence or logical reasoning",
+        "C": "Poor communication and unresolved interpersonal conflicts",
+        "D": "Getting stuck in the details instead of moving forward"
+      }
+    },
+    {
+      "prompt": "How do you prefer to share updates with your team?",
+      "options": {
+        "A": "Structured status reports with clear action items",
+        "B": "Data dashboards and analytical summaries",
+        "C": "Informal one-on-one conversations and team huddles",
+        "D": "Compelling presentations that paint the bigger picture"
+      }
+    },
+    {
+      "prompt": "What energizes you most during the workday?",
+      "options": {
+        "A": "Crossing tasks off a well-organized to-do list",
+        "B": "Solving a complex problem with an elegant solution",
+        "C": "Having a meaningful conversation that helps a colleague",
+        "D": "Coming up with a creative idea that could change everything"
+      }
+    },
+    {
+      "prompt": "How do you prepare for an important meeting?",
+      "options": {
+        "A": "Prepare a clear agenda with time allocations for each topic",
+        "B": "Gather all relevant data and prepare talking points with evidence",
+        "C": "Talk to attendees beforehand to understand their perspectives",
+        "D": "Think about the key message and how to inspire the group"
       }
     }
   ],
   "results": {
-    "organizer": {
+    "A": {
       "title": "The Organizer",
-      "icon": "list-checks",
-      "description": "You turn ambiguity into plans and keep work moving.",
-      "strengths": ["Planning", "Follow-through"],
-      "growth": ["Staying flexible when plans change"],
-      "tips": ["Timebox planning so it doesn't crowd out doing."]
+      "icon": "layout-grid",
+      "description": "You're a detail-oriented planner who thrives on structure and efficiency. You bring order to chaos and make sure nothing falls through the cracks. Your team counts on you to keep things running smoothly, and you take pride in delivering consistently high-quality work on time.",
+      "strengths": [
+        "Exceptional time management and prioritization",
+        "Outstanding organizational and planning skills",
+        "Reliable follow-through on commitments",
+        "Strong ability to break complex projects into manageable tasks",
+        "Natural talent for creating efficient systems and processes"
+      ],
+      "growth": [
+        "May become rigid when plans need to change unexpectedly",
+        "Can struggle with ambiguity and undefined situations",
+        "Sometimes over-plans at the expense of taking action",
+        "Might find it hard to delegate tasks you've carefully organized"
+      ],
+      "tips": [
+        "Automate routine tasks with tools like Clockwise Links to free up strategic thinking time",
+        "Practice flexibility by intentionally leaving buffer time for unexpected changes",
+        "Delegate administrative tasks to build trust and develop others",
+        "Experiment with different time-blocking variations to find your optimal rhythm",
+        "Share your organizational frameworks with your team: your systems can uplift everyone"
+      ]
+    },
+    "B": {
+      "title": "The Analyst",
+      "icon": "brain",
+      "description": "You're an analytical problem-solver who excels at data-driven decision making. You cut through noise to find the truth, and your insights drive real impact. You're the person people turn to when they need a well-reasoned, evidence-based perspective on complex challenges.",
+      "strengths": [
+        "Exceptional critical thinking and analytical skills",
+        "Outstanding problem-solving with complex situations",
+        "Keen attention to detail and accuracy",
+        "Natural objectivity that builds trust in your recommendations",
+        "Ability to see patterns others might miss"
+      ],
+      "growth": [
+        "May overlook human factors and emotional dynamics",
+        "Can experience analysis paralysis when data is inconclusive",
+        "Communication gaps may arise with non-technical colleagues",
+        "Sometimes undervalues intuition and qualitative insights"
+      ],
+      "tips": [
+        "Protect Focus Time for deep analytical work: guard it fiercely",
+        "Create visual diagrams and charts to share your insights more effectively",
+        "Schedule brief check-ins to explain your findings in accessible language",
+        "Practice presenting data in storytelling format to increase your influence",
+        "Collaborate on problem-solving with people who have diverse perspectives"
+      ]
+    },
+    "C": {
+      "title": "The Connector",
+      "icon": "heart-handshake",
+      "description": "You're a natural connector who facilitates collaboration and team cohesion. You bring people together and create environments where everyone can do their best work. Your emotional intelligence and communication skills make you invaluable for building strong, healthy teams.",
+      "strengths": [
+        "Exceptional relationship building and networking ability",
+        "Deep empathy and emotional intelligence",
+        "Strong team coordination and facilitation skills",
+        "Outstanding written and verbal communication",
+        "Natural ability to mediate and resolve conflicts"
+      ],
+      "growth": [
+        "May avoid difficult conversations to maintain harmony",
+        "Can take on too much by always saying yes to help others",
+        "Sometimes struggles with solo work that requires isolation",
+        "Difficulty setting boundaries and saying no"
+      ],
+      "tips": [
+        "Integrate your calendar with Slack for visibility so others respect your focus time",
+        "Set clear boundaries on your availability: helping others starts with helping yourself",
+        "Schedule dedicated solo work time and treat it as non-negotiable",
+        "Practice giving constructive feedback: honest feedback is an act of care",
+        "Use your networking strengths strategically for project connections, not just socializing"
+      ]
+    },
+    "D": {
+      "title": "The Visionary",
+      "icon": "rocket",
+      "description": "You're a visionary thinker who excels at strategy and creative ideation. You see possibilities where others see obstacles, and your enthusiasm is contagious. You inspire teams to dream bigger and push beyond the status quo toward innovative solutions.",
+      "strengths": [
+        "Exceptional innovation and creative thinking",
+        "Strong strategic vision and long-term planning",
+        "Natural ability to inspire and motivate others",
+        "Remarkable adaptability in changing environments",
+        "Talent for connecting seemingly unrelated ideas"
+      ],
+      "growth": [
+        "May miss important details in pursuit of the big picture",
+        "Can struggle with execution and follow-through",
+        "Sometimes overcommits to too many exciting ideas",
+        "Impatience with process and incremental progress"
+      ],
+      "tips": [
+        "Use Flexible Scheduling for meetings to protect your creative thinking time",
+        "Partner with detail-oriented colleagues to balance vision with execution",
+        "Document your ideas thoroughly before sharing: structure amplifies vision",
+        "Break big visions into actionable steps with clear milestones",
+        "Practice active listening in meetings to refine ideas with input from others",
+        "Allocate dedicated time for follow-through on existing projects before starting new ones"
+      ]
     }
   }
 }
