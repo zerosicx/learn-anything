@@ -10,7 +10,7 @@
   Edit the raw values here; semantic utilities below read them via @theme inline.
 */
 :root {
-  --radius: 0.625rem;
+  --radius: 0.5rem;
 
   /* Entrance easing (Emil Kowalski "ease-out"); see docs/polish-research.md. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -99,9 +99,15 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  /* Entrances and hovers; things moving on screen; sheets. Never ease-in. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @layer base {
@@ -158,5 +164,14 @@
     @media (prefers-reduced-motion: reduce) {
       transition: none;
     }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

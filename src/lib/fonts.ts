@@ -1,19 +1,27 @@
-import { Inter, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 
 /*
-  Minimal self-hosted font placeholders for the scaffold. A neutral sans for UI
-  and a mono for code. Swap these for the final type choices in one place once
-  the polish-research direction lands; the rest of the app reads them through
-  the `--font-sans` / `--font-mono` theme tokens.
+  Self-hosted variable fonts from Fontsource (latin subset), so builds work
+  offline and pages make no runtime font requests. The rest of the app reads
+  them through the `--font-display` / `--font-sans` / `--font-mono` tokens.
 */
-export const sans = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
+export const display = localFont({
+  src: "../../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2",
+  variable: "--font-bricolage",
+  weight: "200 800",
   display: "swap",
 });
 
-export const mono = JetBrains_Mono({
-  subsets: ["latin"],
+export const sans = localFont({
+  src: "../../node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2",
+  variable: "--font-figtree",
+  weight: "300 900",
+  display: "swap",
+});
+
+export const mono = localFont({
+  src: "../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2",
   variable: "--font-jetbrains-mono",
+  weight: "100 800",
   display: "swap",
 });

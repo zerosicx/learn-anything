@@ -15,5 +15,12 @@
   ],
   "project": ["app/**/*.{ts,tsx}", "src/**/*.{ts,tsx}", "scripts/**/*.mjs"],
   "ignore": ["tests/fixtures/**"],
-  "ignoreDependencies": ["tw-animate-css", "tailwindcss", "postcss"]
+  "ignoreDependencies": [
+    "tw-animate-css",
+    "tailwindcss",
+    "postcss",
+    "@fontsource-variable/bricolage-grotesque",
+    "@fontsource-variable/figtree",
+    "@fontsource-variable/jetbrains-mono"
+  ]
 }

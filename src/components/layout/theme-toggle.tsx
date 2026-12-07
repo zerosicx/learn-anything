@@ -5,19 +5,19 @@ import { useTheme } from "next-themes";
 
 import { Button } from "@/components/ui/button";
 
+/** Both icons render; `dark:` classes pick one, so no mounted-state effect is needed. */
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
 
   return (
     <Button
-      variant="outline"
-      size="icon"
+      variant="ghost"
+      size="icon-lg"
       aria-label="Toggle theme"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
     >
-      <Sun className="size-5 scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
-      <Moon className="absolute size-5 scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
-      <span className="sr-only">Toggle theme</span>
+      <Sun className="size-5 dark:hidden" aria-hidden />
+      <Moon className="hidden size-5 dark:block" aria-hidden />
     </Button>
   );
 }

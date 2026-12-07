@@ -1,85 +1,111 @@
-import { ArrowRight, Compass, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 
-import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { browseHref } from "@/components/browse/browse-filters";
+import { FilterChip } from "@/components/browse/FilterChip";
+import { ContentCard } from "@/components/content/ContentCard";
+import { TopicList } from "@/components/content/TopicList";
+import { Page, Section } from "@/components/layout/Container";
+import { SectionHeader } from "@/components/layout/Headings";
 import { Button } from "@/components/ui/button";
+import type { ContentSummary } from "@/content";
+import { listPublished } from "@/lib/published-content";
+import { tagCountsFrom } from "@/lib/taxonomy";
 
-export default function Home() {
+const POPULAR_TAG_COUNT = 4;
+const LATEST_COUNT = 6;
+
+export default async function HomePage() {
+  const items = await listPublished();
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-10 border-b border-border/60 bg-background/80 backdrop-blur">
-        <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-6">
-          <span className="flex items-center gap-2 font-semibold tracking-tight">
-            <Sparkles className="size-5 text-primary" aria-hidden />
-            Learn Anything
-          </span>
-          <ThemeToggle />
+    <>
+      <Hero items={items} />
+      <Section
+        aria-labelledby="topics-heading"
+        className="grid gap-8 lg:grid-cols-12 lg:gap-12"
+      >
+        <div className="lg:col-span-4">
+          <SectionHeader
+            id="topics-heading"
+            title="Topics"
+            description="Mostly software, with a few detours into food and travel."
+          />
         </div>
-      </header>
-
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center px-6 py-20 text-center">
-        <span className="inline-flex items-center gap-2 rounded-full border border-border bg-muted px-3 py-1 text-sm text-muted-foreground">
-          <Compass className="size-4 text-primary" aria-hidden />A fresh
-          foundation
-        </span>
-
-        <h1 className="mt-6 max-w-3xl text-balance text-4xl font-bold tracking-tight sm:text-5xl">
-          Everything worth learning, explained from first principles.
-        </h1>
-
-        <p className="mt-6 max-w-2xl text-pretty text-lg text-muted-foreground">
-          This is the new scaffold for the Learn Anything platform: themed,
-          type-safe, and static-export ready. Content, search, and the
-          interactive visualisers land in the packages that follow.
-        </p>
-
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Button size="lg">
-            Start exploring
-            <ArrowRight className="size-4" aria-hidden />
-          </Button>
-          <Button size="lg" variant="outline">
-            About the project
-          </Button>
+        <div className="lg:col-span-8">
+          <TopicList items={items} />
         </div>
-
-        <div className="mt-16 grid w-full gap-4 sm:grid-cols-3">
-          {features.map((feature) => (
-            <div
-              key={feature.title}
-              className="rounded-xl border border-border bg-card p-6 text-left text-card-foreground shadow-xs"
-            >
-              <h2 className="font-semibold">{feature.title}</h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {feature.description}
-              </p>
-            </div>
+      </Section>
+      <Section aria-labelledby="latest-heading">
+        <SectionHeader
+          id="latest-heading"
+          title="Latest"
+          action={
+            <Button asChild variant="outline" size="lg">
+              <Link href="/browse/">
+                See everything
+                <ArrowRight aria-hidden />
+              </Link>
+            </Button>
+          }
+        />
+        <ul
+          aria-label="Latest"
+          className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          {items.slice(0, LATEST_COUNT).map((item) => (
+            <li key={`${item.category}/${item.slug}`}>
+              <ContentCard item={item} />
+            </li>
           ))}
-        </div>
-      </main>
-
-      <footer className="border-t border-border/60">
-        <div className="mx-auto w-full max-w-5xl px-6 py-8 text-sm text-muted-foreground">
-          Built with Next.js, TypeScript, and Tailwind, ready for GitHub Pages.
-        </div>
-      </footer>
-    </div>
+        </ul>
+      </Section>
+    </>
   );
 }
 
-const features = [
-  {
-    title: "First-principles prose",
-    description:
-      "Articles and series authored in MDX, highlighted at build time, typed end to end.",
-  },
-  {
-    title: "Interactive visualisers",
-    description:
-      "DSA walkthroughs, a work-style quiz, and a trip itinerary plug into one widget registry.",
-  },
-  {
-    title: "Fast client-side search",
-    description:
-      "A build-time index and a ⌘K command palette make every topic a keystroke away.",
-  },
-];
+function Hero({ items }: { items: ContentSummary[] }) {
+  const popular = tagCountsFrom(items)
+    .filter(({ count }) => count > 0)
+    .slice(0, POPULAR_TAG_COUNT);
+
+  return (
+    <Page className="grid lg:grid-cols-12 lg:gap-12">
+      <div className="lg:col-span-8">
+        <h1 className="font-display text-5xl font-bold tracking-tight text-balance md:text-6xl">
+          Tricky ideas, explained until they click.
+        </h1>
+        <p className="mt-4 max-w-prose text-lg leading-8 text-pretty text-muted-foreground">
+          Free tutorials, short videos and hands-on pages by Hannah, for
+          engineers and for anyone who is just curious.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-2">
+          <Button asChild size="lg">
+            <Link href="/browse/">
+              Browse everything
+              <ArrowRight aria-hidden />
+            </Link>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <Link href="/about/">About the site</Link>
+          </Button>
+        </div>
+        {popular.length > 0 && (
+          <div className="mt-8 flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-muted-foreground">Popular</span>
+            <ul aria-label="Popular tags" className="flex flex-wrap gap-2">
+              {popular.map(({ tag }) => (
+                <li key={tag.slug}>
+                  <FilterChip
+                    href={browseHref({}, "tag", tag.slug)}
+                    label={tag.label}
+                    pill
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </Page>
+  );
+}
