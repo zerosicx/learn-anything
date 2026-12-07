@@ -1,0 +1,16 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "app/**/*.{ts,tsx}",
+    "scripts/*.mjs",
+    "tests/unit/**/*.test.{ts,tsx}",
+    "tests/e2e/**/*.spec.ts",
+    "src/lib/logger.ts",
+    "src/lib/effects/use-sanctioned-effect.ts",
+    "src/components/content/RawHtml.tsx",
+    "src/components/ui/**/*.tsx"
+  ],
+  "project": ["app/**/*.{ts,tsx}", "src/**/*.{ts,tsx}", "scripts/**/*.mjs"],
+  "ignore": ["tests/fixtures/**"],
+  "ignoreDependencies": ["tw-animate-css", "tailwindcss", "postcss"]
+}
