@@ -11,13 +11,27 @@
 */
 import path from "node:path";
 
-import { validateContentTree } from "../src/content/index.ts";
+import {
+  getContentRepository,
+  validateContentTree,
+} from "../src/content/index.ts";
+import { findUnknownTags } from "../src/lib/taxonomy.ts";
 
 const positional = process.argv.slice(2).find((arg) => !arg.startsWith("--"));
 const root = positional ? path.resolve(positional) : process.cwd();
 const contentDir = path.join(root, "content");
 
 const issues = await validateContentTree(contentDir);
+
+if (issues.length === 0) {
+  const unknownTags = findUnknownTags(await getContentRepository().list());
+  for (const { category, slug, tag } of unknownTags) {
+    issues.push({
+      file: `${category}/${slug}`,
+      message: `unknown tag "${tag}" (add it to content/_meta/taxonomy.json)`,
+    });
+  }
+}
 
 if (issues.length > 0) {
   console.error(`✗ Content validation failed (${issues.length} issue(s)):`);

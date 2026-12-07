@@ -1,0 +1,52 @@
+{
+  "categories": [
+    {
+      "slug": "software-engineering",
+      "label": "Software Engineering",
+      "icon": "code-xml",
+      "order": 1
+    },
+    {
+      "slug": "food-and-nutrition",
+      "label": "Food & Nutrition",
+      "icon": "apple",
+      "order": 2
+    },
+    {
+      "slug": "travel-and-plans",
+      "label": "Travel & plans",
+      "icon": "map",
+      "order": 3
+    }
+  ],
+  "formats": [
+    { "slug": "tutorial", "label": "Tutorial" },
+    { "slug": "video", "label": "Video" },
+    { "slug": "resource", "label": "Resource" },
+    { "slug": "interactive", "label": "Interactive" }
+  ],
+  "tags": [
+    { "slug": "architecture", "label": "Architecture", "group": "software" },
+    {
+      "slug": "design-patterns",
+      "label": "Design Patterns",
+      "group": "software"
+    },
+    { "slug": "typescript", "label": "TypeScript", "group": "software" },
+    { "slug": "javascript", "label": "JavaScript", "group": "software" },
+    { "slug": "react", "label": "React", "group": "software" },
+    { "slug": "performance", "label": "Performance", "group": "software" },
+    { "slug": "dsa", "label": "DSA", "group": "software" },
+    {
+      "slug": "self-assessment",
+      "label": "Self-Assessment",
+      "group": "growth"
+    },
+    { "slug": "productivity", "label": "Productivity", "group": "growth" },
+    { "slug": "gluten-free", "label": "Gluten-Free", "group": "diet" },
+    { "slug": "low-starch", "label": "Low-Starch", "group": "diet" },
+    { "slug": "detox", "label": "Detox", "group": "diet" },
+    { "slug": "nsw", "label": "NSW", "group": "travel" },
+    { "slug": "road-trip", "label": "Road trip", "group": "travel" }
+  ]
+}

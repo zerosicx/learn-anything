@@ -5,7 +5,7 @@
   "description": "Six questions that place you in one of four work archetypes.",
   "category": "software-engineering",
   "format": "interactive",
-  "tags": ["Self-Assessment", "Productivity"],
+  "tags": ["self-assessment", "productivity"],
   "publishedAt": "2026-02-01",
   "questions": [
     {

@@ -73,7 +73,8 @@
     "strict": true,
     "ignoreFiles": [
       "tests/fixtures/**",
-      "src/content/schema.ts"
+      "src/content/schema.ts",
+      "src/lib/taxonomy-schema.ts"
     ]
   },
   "pnpm": {

@@ -5,7 +5,7 @@
   "description": "A two-day NSW coast road trip with stops, cafes, and a backup plan.",
   "category": "travel-and-plans",
   "format": "resource",
-  "tags": ["NSW", "Road trip"],
+  "tags": ["nsw", "road-trip"],
   "publishedAt": "2026-03-10",
   "stops": [
     {
