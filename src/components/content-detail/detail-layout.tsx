@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { Page } from "@/components/layout/Container";
 import type { Heading } from "@/lib/mdx/headings";
 import { cn } from "@/lib/utils";
 
@@ -26,7 +27,7 @@ export function DetailLayout({
 }: DetailLayoutProps): ReactNode {
   const hasToc = headings.length > 0;
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-12 md:px-8 md:py-16">
+    <Page>
       {header}
       <div className="mt-8 grid grid-cols-1 gap-12 lg:grid-cols-12">
         {hasToc ? (
@@ -46,6 +47,6 @@ export function DetailLayout({
           {footer}
         </div>
       </div>
-    </main>
+    </Page>
   );
 }

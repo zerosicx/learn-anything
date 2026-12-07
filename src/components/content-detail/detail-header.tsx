@@ -1,24 +1,18 @@
-import {
-  ChevronRight,
-  Code2,
-  Plane,
-  Salad,
-  type LucideIcon,
-} from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { CategoryIcon } from "@/components/content/taxonomy-icons";
 import type { CategorySlug, Content } from "@/content";
-import { categoryLabel, displayDate } from "@/lib/content-detail/labels";
+import { displayDate } from "@/lib/content-detail/display-date";
+import { categoryLabel, getCategories, tagLabel } from "@/lib/taxonomy";
 
 import { CopyLinkButton } from "./copy-link-button";
 import { FormatLabel } from "./format-label";
 
-const CATEGORY_ICONS: Record<CategorySlug, LucideIcon> = {
-  "software-engineering": Code2,
-  "food-and-nutrition": Salad,
-  "travel-and-plans": Plane,
-};
+const CATEGORY_ICON_NAMES = new Map(
+  getCategories().map((category) => [category.slug, category.icon]),
+);
 
 const CRUMB_LINK = "transition-colors hover:text-primary";
 
@@ -28,7 +22,7 @@ interface ChapterLabel {
   total: number;
 }
 
-/** Chapters reuse their series' meta with their own title and no description. */
+/** Chapters reuse their series' meta with their own title and description. */
 type HeaderMeta = Pick<
   Content,
   "title" | "category" | "format" | "tags" | "publishedAt" | "updatedAt"
@@ -41,7 +35,6 @@ interface DetailHeaderProps {
 }
 
 function Breadcrumb({ category }: { category: CategorySlug }): ReactNode {
-  const Icon = CATEGORY_ICONS[category];
   return (
     <nav aria-label="Breadcrumb">
       <ol className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -58,7 +51,10 @@ function Breadcrumb({ category }: { category: CategorySlug }): ReactNode {
             href={`/browse/?category=${category}`}
             className={`inline-flex items-center gap-2 ${CRUMB_LINK}`}
           >
-            <Icon className="size-4" aria-hidden />
+            <CategoryIcon
+              icon={CATEGORY_ICON_NAMES.get(category) ?? ""}
+              className="size-4"
+            />
             {categoryLabel(category)}
           </Link>
         </li>
@@ -109,7 +105,7 @@ export function DetailHeader(props: DetailHeaderProps): ReactNode {
               key={tag}
               className="inline-flex h-8 items-center rounded-full border border-border px-3 text-sm text-muted-foreground"
             >
-              {tag}
+              {tagLabel(tag)}
             </li>
           ))}
         </ul>

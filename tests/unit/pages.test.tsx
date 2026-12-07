@@ -1,12 +1,18 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import AboutPage from "../../app/about/page";
 import HomePage from "../../app/page";
 
+/** Renders home and waits for the lazily loaded hero widget to settle. */
+async function renderHome() {
+  render(await HomePage());
+  await screen.findByRole("button", { name: "Push" });
+}
+
 describe("home page", () => {
   it("leads with the hero and a way into browse", async () => {
-    render(await HomePage());
+    await renderHome();
     expect(
       screen.getByRole("heading", {
         level: 1,
@@ -18,8 +24,23 @@ describe("home page", () => {
     ).toHaveAttribute("href", "/browse/");
   });
 
+  it("embeds the live dynamic array demo with a link to its lesson", async () => {
+    await renderHome();
+    const demo = screen.getByRole("region", {
+      name: "How does an array grow?",
+    });
+    expect(
+      within(demo).getByRole("link", { name: /Full lesson/ }),
+    ).toHaveAttribute(
+      "href",
+      "/software-engineering/dsa/01-arrays-and-hashing/",
+    );
+    fireEvent.click(within(demo).getByRole("button", { name: "Push" }));
+    expect(within(demo).getByText(/^Length 6/)).toBeInTheDocument();
+  });
+
   it("lists every topic with its count, linking to a filtered browse", async () => {
-    render(await HomePage());
+    await renderHome();
     const topics = screen.getByRole("list", { name: "Topics" });
     expect(
       within(topics).getByRole("link", { name: /Food & Nutrition/ }),
@@ -28,7 +49,7 @@ describe("home page", () => {
   });
 
   it("links popular tags to browse", async () => {
-    render(await HomePage());
+    await renderHome();
     const popular = screen.getByRole("list", { name: "Popular tags" });
     const links = within(popular).getAllByRole("link");
     expect(links.length).toBeGreaterThan(0);
@@ -38,7 +59,7 @@ describe("home page", () => {
   });
 
   it("shows the latest content as cards", async () => {
-    render(await HomePage());
+    await renderHome();
     const latest = screen.getByRole("list", { name: "Latest" });
     expect(
       within(latest).getByRole("link", { name: "Easter road trip 2026" }),

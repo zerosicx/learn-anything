@@ -7,14 +7,17 @@ import {
   type ContentSummary,
 } from "@/content";
 import {
+  categoryLabel,
   filterContent,
   findUnknownTags,
+  formatLabel,
   getCategories,
   getFormats,
   getTags,
   categoryCountsFrom,
   formatCountsFrom,
   tagCountsFrom,
+  tagLabel,
 } from "@/lib/taxonomy";
 import { parseTaxonomy } from "@/lib/taxonomy-schema";
 
@@ -147,6 +150,18 @@ describe("registry getters", () => {
     const slugs = getTags().map((t) => t.slug);
     expect(slugs).toContain("gluten-free");
     expect(slugs).toContain("road-trip");
+  });
+});
+
+describe("labels", () => {
+  it("labels categories and formats from the registry", () => {
+    expect(categoryLabel("travel-and-plans")).toBe("Travel & plans");
+    expect(formatLabel("interactive")).toBe("Interactive");
+  });
+
+  it("labels registered tags and falls back to the slug for unknown ones", () => {
+    expect(tagLabel("gluten-free")).toBe("Gluten-Free");
+    expect(tagLabel("not-registered")).toBe("not-registered");
   });
 });
 

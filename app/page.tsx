@@ -11,9 +11,11 @@ import { Button } from "@/components/ui/button";
 import type { ContentSummary } from "@/content";
 import { listPublished } from "@/lib/published-content";
 import { tagCountsFrom } from "@/lib/taxonomy";
+import { Widget } from "@/widgets/Widget";
 
 const POPULAR_TAG_COUNT = 4;
 const LATEST_COUNT = 6;
+const ARRAY_LESSON_HREF = "/software-engineering/dsa/01-arrays-and-hashing/";
 
 export default async function HomePage() {
   const items = await listPublished();
@@ -69,8 +71,8 @@ function Hero({ items }: { items: ContentSummary[] }) {
     .slice(0, POPULAR_TAG_COUNT);
 
   return (
-    <Page className="grid lg:grid-cols-12 lg:gap-12">
-      <div className="lg:col-span-8">
+    <Page className="grid items-center gap-12 lg:grid-cols-12">
+      <div className="lg:col-span-7">
         <h1 className="font-display text-5xl font-bold tracking-tight text-balance md:text-6xl">
           Tricky ideas, explained until they click.
         </h1>
@@ -106,6 +108,29 @@ function Hero({ items }: { items: ContentSummary[] }) {
           </div>
         )}
       </div>
+      <HeroDemo />
     </Page>
+  );
+}
+
+function HeroDemo() {
+  return (
+    <section aria-labelledby="hero-demo-heading" className="lg:col-span-5">
+      <div className="flex items-center justify-between gap-4">
+        <h2
+          id="hero-demo-heading"
+          className="font-display text-lg font-semibold tracking-tight"
+        >
+          How does an array grow?
+        </h2>
+        <Button asChild variant="link" size="sm">
+          <Link href={ARRAY_LESSON_HREF}>
+            Full lesson
+            <ArrowRight aria-hidden />
+          </Link>
+        </Button>
+      </div>
+      <Widget widgetKey="dsa:array" />
+    </section>
   );
 }

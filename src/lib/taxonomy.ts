@@ -1,4 +1,4 @@
-import type { ContentSummary } from "@/content";
+import type { CategorySlug, ContentFormat, ContentSummary } from "@/content";
 
 import taxonomyData from "../../content/_meta/taxonomy.json";
 
@@ -56,6 +56,24 @@ export function getFormats(): FormatOption[] {
 
 export function getTags(): Tag[] {
   return getTaxonomy().tags;
+}
+
+export function categoryLabel(slug: CategorySlug): string {
+  return (
+    getTaxonomy().categories.find((category) => category.slug === slug)
+      ?.label ?? slug
+  );
+}
+
+export function formatLabel(slug: ContentFormat): string {
+  return (
+    getTaxonomy().formats.find((format) => format.slug === slug)?.label ?? slug
+  );
+}
+
+/** Content may carry tags the registry has not caught up with yet; show the slug. */
+export function tagLabel(slug: string): string {
+  return getTaxonomy().tags.find((tag) => tag.slug === slug)?.label ?? slug;
 }
 
 /** Filter content on category, tag and format (never `kind`, which is layout-only). */

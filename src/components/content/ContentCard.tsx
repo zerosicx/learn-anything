@@ -1,15 +1,12 @@
 import Link from "next/link";
 
 import type { ContentSummary } from "@/content";
-import { getCategories, getFormats } from "@/lib/taxonomy";
+import { formatLabel, getCategories } from "@/lib/taxonomy";
 import { cn } from "@/lib/utils";
 
 import { CategoryIcon, FormatIcon } from "./taxonomy-icons";
 
 const categories = new Map(getCategories().map((item) => [item.slug, item]));
-const formatLabels = new Map(
-  getFormats().map((item) => [item.slug, item.label]),
-);
 
 function contentHref(item: Pick<ContentSummary, "category" | "slug">) {
   return `/${item.category}/${item.slug}/`;
@@ -27,7 +24,7 @@ export function ContentCard({ item }: { item: ContentSummary }) {
         )}
       >
         <FormatIcon format={item.format} className="size-4" />
-        {formatLabels.get(item.format)}
+        {formatLabel(item.format)}
       </p>
       <h3 className="mt-4 font-display text-lg font-semibold tracking-tight">
         <Link

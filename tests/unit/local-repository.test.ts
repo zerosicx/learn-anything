@@ -173,6 +173,26 @@ describe("LocalContentRepository.allSlugs / getSeriesChapter", () => {
     expect(chapter?.body).toContain("Chapter body.");
   });
 
+  it("reads the chapter description from frontmatter", async () => {
+    const root = validTree();
+    fs.writeFileSync(
+      path.join(root, "series/dsa/intro.mdx"),
+      '---\ndescription: "Why arrays come first."\n---\n# Intro\n\nChapter body.\n',
+    );
+    const chapter = await new LocalContentRepository(root).getSeriesChapter(
+      "dsa",
+      "intro",
+    );
+    expect(chapter?.description).toBe("Why arrays come first.");
+    expect(chapter?.body).not.toContain("description:");
+  });
+
+  it("leaves the description undefined when a chapter has none", async () => {
+    const repo = new LocalContentRepository(validTree());
+    const chapter = await repo.getSeriesChapter("dsa", "intro");
+    expect(chapter?.description).toBeUndefined();
+  });
+
   it("returns null for a chapter missing from the manifest", async () => {
     const repo = new LocalContentRepository(validTree());
     expect(await repo.getSeriesChapter("dsa", "ghost")).toBeNull();

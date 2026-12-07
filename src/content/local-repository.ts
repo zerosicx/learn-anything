@@ -253,8 +253,15 @@ export class LocalContentRepository implements ContentRepository {
       `${chapterSlug}.mdx`,
     );
     if (!(await exists(abs))) return null;
-    const body = matter(await fs.readFile(abs, "utf8")).content;
-    return { seriesSlug, slug: chapterSlug, title: ref.title, body };
+    const { content: body, data } = matter(await fs.readFile(abs, "utf8"));
+    const description: unknown = data.description;
+    return {
+      seriesSlug,
+      slug: chapterSlug,
+      title: ref.title,
+      body,
+      ...(typeof description === "string" && { description }),
+    };
   }
 }
 

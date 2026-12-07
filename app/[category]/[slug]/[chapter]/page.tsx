@@ -37,7 +37,7 @@ export async function generateMetadata(
   const { series, detail } = await loadChapter(props);
   return {
     title: `${detail.title} | ${series.title}`,
-    description: series.description,
+    description: detail.description ?? series.description,
   };
 }
 
@@ -55,7 +55,11 @@ export default async function ChapterPage(
     <DetailLayout
       header={
         <DetailHeader
-          meta={{ ...series, title: detail.title, description: undefined }}
+          meta={{
+            ...series,
+            title: detail.title,
+            description: detail.description,
+          }}
           minutes={resolved.minutes}
           chapter={{
             seriesTitle: series.title,

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ChapterNav } from "@/components/content-detail/chapter-nav";
 import { CopyLinkButton } from "@/components/content-detail/copy-link-button";
 import { DetailHeader } from "@/components/content-detail/detail-header";
+import { DetailLayout } from "@/components/content-detail/detail-layout";
 import { InteractiveBody } from "@/components/content-detail/interactive-body";
 import { RelatedList } from "@/components/content-detail/related-list";
 import { SeriesHub } from "@/components/content-detail/series-hub";
@@ -59,7 +60,9 @@ describe("DetailHeader", () => {
     expect(screen.getByText("Resource")).toBeVisible();
     expect(screen.getByText("Updated 2 Mar 2026")).toBeVisible();
     expect(screen.getByText("4 min read")).toBeVisible();
-    expect(screen.getByText("gluten-free")).toBeVisible();
+    const tags = screen.getByRole("list", { name: "Tags" });
+    expect(within(tags).getByText("Gluten-Free")).toBeVisible();
+    expect(within(tags).getByText("Detox")).toBeVisible();
   });
 
   it("labels series chapters with their position", () => {
@@ -73,6 +76,18 @@ describe("DetailHeader", () => {
     expect(
       screen.getByText("DSA in TypeScript, chapter 1 of 16"),
     ).toBeVisible();
+  });
+});
+
+describe("DetailLayout", () => {
+  it("renders inside the site layout's main landmark instead of its own", () => {
+    const { container } = render(
+      <DetailLayout header={<h1>Title</h1>} headings={[]}>
+        <p>Body</p>
+      </DetailLayout>,
+    );
+    expect(screen.queryByRole("main")).not.toBeInTheDocument();
+    expect(container.firstElementChild?.tagName).toBe("DIV");
   });
 });
 

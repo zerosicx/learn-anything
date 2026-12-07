@@ -19,6 +19,8 @@ export interface ChapterDetail {
   seriesSlug: string;
   slug: string;
   title: string;
+  /** Optional `description` from the chapter's frontmatter. */
+  description?: string;
   body: string;
 }
 
