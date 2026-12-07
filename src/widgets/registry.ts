@@ -12,6 +12,9 @@ import type { WidgetLoader } from "./types";
 export const widgetRegistry: Record<string, WidgetLoader> = {
   "dsa:array": () => import("./dsa/dynamic-array"),
   "quiz:work-style": () => import("./quiz/quiz"),
+  "dsa:two-pointers": () => import("./dsa/two-pointers"),
+  "dsa:stack": () => import("./dsa/stack"),
+  "dsa:binary-search": () => import("./dsa/binary-search"),
 };
 
 export type { WidgetComponent, WidgetLoader, WidgetProps } from "./types";
