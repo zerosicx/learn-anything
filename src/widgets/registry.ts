@@ -21,6 +21,10 @@ export const widgetRegistry: Record<string, WidgetLoader> = {
   "dsa:trie": () => import("./dsa/trie"),
   "dsa:heap": () => import("./dsa/heap"),
   "dsa:backtracking": () => import("./dsa/backtracking"),
+  "dsa:graph": () => import("./dsa/graph"),
+  "dsa:dynamic-programming": () => import("./dsa/dynamic-programming"),
+  "dsa:intervals": () => import("./dsa/intervals"),
+  "dsa:bit-manipulation": () => import("./dsa/bit-manipulation"),
 };
 
 export type { WidgetComponent, WidgetLoader, WidgetProps } from "./types";
