@@ -1,0 +1,19 @@
+{
+  "kind": "series",
+  "slug": "dsa",
+  "title": "Data Structures & Algorithms in TypeScript",
+  "description": "The core data structures and algorithm patterns, explained from first principles with TypeScript implementations and live visualisers.",
+  "category": "software-engineering",
+  "format": "tutorial",
+  "tags": ["dsa", "typescript"],
+  "publishedAt": "2026-03-01",
+  "sections": [
+    {
+      "label": "Foundations",
+      "chapters": [
+        { "slug": "01-arrays-and-hashing", "title": "Arrays & Hashing" },
+        { "slug": "02-two-pointers", "title": "Two Pointers" }
+      ]
+    }
+  ]
+}

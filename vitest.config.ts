@@ -10,6 +10,9 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./tests/setup.ts"],
     include: ["tests/unit/**/*.test.{ts,tsx}"],
+    // Mirrors `trailingSlash: true` in next.config.ts so next/link renders
+    // hrefs in tests exactly as it does in the exported site.
+    env: { __NEXT_TRAILING_SLASH: "true" },
   },
   resolve: {
     alias: {

@@ -1,0 +1,52 @@
+## What is an array?
+
+An array is a contiguous block of memory where each element sits at a fixed
+offset from the start. Because elements sit side by side, you can jump to any
+index in constant time: the CPU just calculates
+`base_address + index * element_size`.
+
+<Callout title="Key insight">
+  Array access is O(1) because the address of any element can be computed
+  directly from its index. Hash maps, heaps and many other structures build on
+  this.
+</Callout>
+
+## Dynamic arrays in TypeScript
+
+In lower-level languages like C, an array has a fixed size. JavaScript gives you
+dynamic arrays that resize automatically: when you push beyond the current
+capacity, the engine allocates a larger block (typically double), copies every
+element across, and frees the old one.
+
+```ts
+const nums: number[] = [1, 2, 3, 4, 5];
+
+nums.push(6); // amortised O(1)
+nums.pop(); // O(1)
+nums.unshift(0); // O(n): every element shifts right
+nums.shift(); // O(n): every element shifts left
+```
+
+<Widget widgetKey="dsa:array" />
+
+| Operation       | Time     | Space |
+| --------------- | -------- | ----- |
+| Access by index | O(1)     | O(1)  |
+| Push (end)      | O(1)\*   | O(1)  |
+| Pop (end)       | O(1)     | O(1)  |
+| Unshift (start) | O(n)     | O(1)  |
+| Search (sorted) | O(log n) | O(1)  |
+
+\* Amortised. An occasional resize makes a single push O(n), but averaged over
+many pushes it is constant.
+
+## Hash maps
+
+A hash map stores key-value pairs with near-constant-time lookup. It runs a key
+through a hash function to produce an index, then stores the value at that index
+in an underlying array. When two keys land in the same bucket (a collision), the
+most common fix is chaining: each bucket holds a small list of entries.
+
+With a good hash function and a sensible load factor, lookups, inserts and
+deletes are all O(1) on average. "Have I seen this before?" questions collapse
+to a single pass with a `Map`.

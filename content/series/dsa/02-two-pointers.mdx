@@ -1,0 +1,24 @@
+## The idea
+
+Two pointers walk an array from different positions, usually one from each end,
+and move towards each other based on what they see. On sorted input this turns
+many O(n²) brute-force searches into a single O(n) pass.
+
+```ts
+function hasPairWithSum(sorted: number[], target: number): boolean {
+  let left = 0;
+  let right = sorted.length - 1;
+  while (left < right) {
+    const sum = sorted[left] + sorted[right];
+    if (sum === target) return true;
+    if (sum < target) left++;
+    else right--;
+  }
+  return false;
+}
+```
+
+## When to reach for it
+
+Look for sorted arrays, palindromes, or any question that asks you to compare
+elements from both ends without extra memory.
