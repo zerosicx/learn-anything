@@ -15,6 +15,9 @@ export const widgetRegistry: Record<string, WidgetLoader> = {
   "dsa:two-pointers": () => import("./dsa/two-pointers"),
   "dsa:stack": () => import("./dsa/stack"),
   "dsa:binary-search": () => import("./dsa/binary-search"),
+  "dsa:sliding-window": () => import("./dsa/sliding-window"),
+  "dsa:linked-list": () => import("./dsa/linked-list"),
+  "dsa:tree": () => import("./dsa/tree"),
 };
 
 export type { WidgetComponent, WidgetLoader, WidgetProps } from "./types";
