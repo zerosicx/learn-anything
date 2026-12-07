@@ -9,7 +9,9 @@
     "src/lib/effects/use-sanctioned-effect.ts",
     "src/components/content/RawHtml.tsx",
     "src/components/ui/**/*.tsx",
-    "src/content/index.ts"
+    "src/content/index.ts",
+    "src/widgets/registry.ts",
+    "src/widgets/Widget.tsx"
   ],
   "project": ["app/**/*.{ts,tsx}", "src/**/*.{ts,tsx}", "scripts/**/*.mjs"],
   "ignore": ["tests/fixtures/**"],

@@ -1,0 +1,16 @@
+import type { WidgetLoader } from "./types";
+
+/*
+  The widget registry — one of the two sanctioned barrels in the project
+  (`@/widgets/registry`). It maps a stable string key to a dynamic import of the
+  widget module. Adding a new interactive piece is one line here plus one
+  component file; no call site anywhere else changes.
+
+  Keys are namespaced `<group>:<name>` (e.g. "dsa:array", "quiz:work-style") so
+  the MDX author and the detail page refer to a piece by a stable, readable id.
+*/
+export const widgetRegistry: Record<string, WidgetLoader> = {
+  "dsa:array": () => import("./dsa/dynamic-array"),
+};
+
+export type { WidgetComponent, WidgetLoader, WidgetProps } from "./types";

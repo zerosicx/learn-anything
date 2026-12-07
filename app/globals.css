@@ -12,6 +12,9 @@
 :root {
   --radius: 0.625rem;
 
+  /* Entrance easing (Emil Kowalski "ease-out"); see docs/polish-research.md. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
   --background: oklch(0.984 0.003 247.858);
   --foreground: oklch(0.208 0.042 265.755);
 
@@ -108,5 +111,27 @@
 
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+/*
+  Visualiser motion. CSS-first per docs/polish-research.md: a cell animates in
+  from scale(0.96) using @starting-style, so a freshly pushed array cell
+  "lands" with no JS and no mounted-effect. Honours reduced-motion.
+*/
+@layer components {
+  .viz-cell {
+    transition:
+      opacity 180ms var(--ease-out),
+      transform 180ms var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(0.35rem) scale(0.96);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
   }
 }
