@@ -18,6 +18,9 @@ export const widgetRegistry: Record<string, WidgetLoader> = {
   "dsa:sliding-window": () => import("./dsa/sliding-window"),
   "dsa:linked-list": () => import("./dsa/linked-list"),
   "dsa:tree": () => import("./dsa/tree"),
+  "dsa:trie": () => import("./dsa/trie"),
+  "dsa:heap": () => import("./dsa/heap"),
+  "dsa:backtracking": () => import("./dsa/backtracking"),
 };
 
 export type { WidgetComponent, WidgetLoader, WidgetProps } from "./types";
