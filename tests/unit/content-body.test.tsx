@@ -61,7 +61,7 @@ const itinerary: ItineraryContent = {
   kind: "itinerary",
   slug: "easter-trip-2026",
   title: "Easter trip",
-  stops: [{ name: "Sydney", kind: "stop" }],
+  stops: [{ name: "Sydney", kind: "stop", extras: [] }],
 };
 
 describe("contentBody", () => {
@@ -83,8 +83,11 @@ describe("contentBody", () => {
     expect(body.minutes).toBeUndefined();
   });
 
-  it("renders data-driven kinds through their widget", async () => {
-    const body = await contentBody(itinerary, null);
+  it("shows an empty state for a data-driven item with no widget yet", async () => {
+    const body = await contentBody(
+      { ...itinerary, slug: "unplanned-trip" },
+      null,
+    );
     render(body.content);
     expect(
       screen.getByText("This interactive piece is not available yet."),

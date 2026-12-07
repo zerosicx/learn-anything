@@ -1,0 +1,551 @@
+---
+description: "Prefix trees for fast string operations such as autocomplete, spell check and word search, in O(m) time."
+---
+
+## What is a trie?
+
+A **trie** (pronounced "try", from re*trie*val) is a tree where each node stands for a single character. A path from the root to a marked node spells out a stored word. Where a hash map stores whole strings, a trie shares common prefixes, so "car" and "card" share the path c → a → r.
+
+Sharing prefixes makes tries a good fit for:
+
+- **Autocomplete:** walk to the node for a prefix, then collect every word below it.
+- **Spell checking:** check whether a word is in the dictionary in O(m), where m is the word's length.
+- **IP routing:** longest-prefix matching in network routers.
+- **Word games:** validate words while walking a board, as in Boggle or Scrabble.
+
+<Callout title="Trie or hash map for strings?">
+  A hash map can also check whether a word exists in O(m). The trie wins on
+  *prefix operations*: finding every word with a given prefix costs O(p + k),
+  where p is the prefix length and k is the total length of the matches. A hash
+  map would have to scan every stored key.
+</Callout>
+
+## Trie structure
+
+Here is a trie holding the words **cat**, **car**, **card**, **care**, **do** and **dog**.
+
+<Figure>
+  <svg
+    className="mx-auto h-auto max-w-full fill-foreground"
+    viewBox="0 0 550 320"
+    width="550"
+    role="img"
+    aria-label="A trie holding cat, car, card, care, do and dog: the root branches to c and d, c-a splits into t and r, r continues to d and e, and d-o continues to g, with end-of-word nodes marked"
+  >
+    <g className="font-mono" fontSize="13" textAnchor="middle">
+      <line
+        className="stroke-border"
+        x1="220"
+        y1="30"
+        x2="130"
+        y2="75"
+        strokeWidth="2"
+      />
+      <line
+        className="stroke-border"
+        x1="220"
+        y1="30"
+        x2="400"
+        y2="75"
+        strokeWidth="2"
+      />
+      <line
+        className="stroke-border"
+        x1="130"
+        y1="105"
+        x2="130"
+        y2="145"
+        strokeWidth="2"
+      />
+      <line
+        className="stroke-border"
+        x1="130"
+        y1="175"
+        x2="70"
+        y2="215"
+        strokeWidth="2"
+      />
+      <line
+        className="stroke-border"
+        x1="130"
+        y1="175"
+        x2="190"
+        y2="215"
+        strokeWidth="2"
+      />
+      <line
+        className="stroke-border"
+        x1="190"
+        y1="245"
+        x2="140"
+        y2="285"
+        strokeWidth="2"
+      />
+      <line
+        className="stroke-border"
+        x1="190"
+        y1="245"
+        x2="240"
+        y2="285"
+        strokeWidth="2"
+      />
+      <line
+        className="stroke-border"
+        x1="400"
+        y1="105"
+        x2="400"
+        y2="145"
+        strokeWidth="2"
+      />
+      <line
+        className="stroke-border"
+        x1="400"
+        y1="175"
+        x2="460"
+        y2="215"
+        strokeWidth="2"
+      />
+      <text
+        className="fill-primary"
+        x="165"
+        y="52"
+        fontSize="11"
+        fontWeight="600"
+      >
+        {"c"}
+      </text>
+      <text
+        className="fill-primary"
+        x="320"
+        y="52"
+        fontSize="11"
+        fontWeight="600"
+      >
+        {"d"}
+      </text>
+      <text
+        className="fill-primary"
+        x="123"
+        y="130"
+        fontSize="11"
+        fontWeight="600"
+      >
+        {"a"}
+      </text>
+      <text
+        className="fill-primary"
+        x="90"
+        y="200"
+        fontSize="11"
+        fontWeight="600"
+      >
+        {"t"}
+      </text>
+      <text
+        className="fill-primary"
+        x="170"
+        y="200"
+        fontSize="11"
+        fontWeight="600"
+      >
+        {"r"}
+      </text>
+      <text
+        className="fill-primary"
+        x="155"
+        y="270"
+        fontSize="11"
+        fontWeight="600"
+      >
+        {"d"}
+      </text>
+      <text
+        className="fill-primary"
+        x="225"
+        y="270"
+        fontSize="11"
+        fontWeight="600"
+      >
+        {"e"}
+      </text>
+      <text
+        className="fill-primary"
+        x="393"
+        y="130"
+        fontSize="11"
+        fontWeight="600"
+      >
+        {"o"}
+      </text>
+      <text
+        className="fill-primary"
+        x="440"
+        y="200"
+        fontSize="11"
+        fontWeight="600"
+      >
+        {"g"}
+      </text>
+      <circle className="fill-foreground" cx="220" cy="25" r="16" />
+      <text className="fill-card" x="220" y="30" fontSize="10">
+        {"root"}
+      </text>
+      <circle
+        className="fill-card stroke-foreground"
+        cx="130"
+        cy="90"
+        r="16"
+        strokeWidth="1.5"
+      />
+      <text x="130" y="95">
+        {"c"}
+      </text>
+      <circle
+        className="fill-card stroke-foreground"
+        cx="130"
+        cy="160"
+        r="16"
+        strokeWidth="1.5"
+      />
+      <text x="130" y="165">
+        {"a"}
+      </text>
+      <circle
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        cx="70"
+        cy="230"
+        r="16"
+        strokeWidth="2"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="70"
+        y="235"
+        fontWeight="600"
+      >
+        {"t"}
+      </text>
+      <text
+        className="font-sans fill-emerald-600 dark:fill-emerald-400"
+        x="70"
+        y="258"
+        fontSize="9"
+      >
+        {"cat"}
+      </text>
+      <circle
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        cx="190"
+        cy="230"
+        r="16"
+        strokeWidth="2"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="190"
+        y="235"
+        fontWeight="600"
+      >
+        {"r"}
+      </text>
+      <text
+        className="font-sans fill-emerald-600 dark:fill-emerald-400"
+        x="190"
+        y="258"
+        fontSize="9"
+      >
+        {"car"}
+      </text>
+      <circle
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        cx="140"
+        cy="295"
+        r="14"
+        strokeWidth="2"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="140"
+        y="300"
+        fontWeight="600"
+        fontSize="11"
+      >
+        {"d"}
+      </text>
+      <circle
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        cx="240"
+        cy="295"
+        r="14"
+        strokeWidth="2"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="240"
+        y="300"
+        fontWeight="600"
+        fontSize="11"
+      >
+        {"e"}
+      </text>
+      <circle
+        className="fill-card stroke-foreground"
+        cx="400"
+        cy="90"
+        r="16"
+        strokeWidth="1.5"
+      />
+      <text x="400" y="95">
+        {"d"}
+      </text>
+      <circle
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        cx="400"
+        cy="160"
+        r="16"
+        strokeWidth="2"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="400"
+        y="165"
+        fontWeight="600"
+      >
+        {"o"}
+      </text>
+      <text
+        className="font-sans fill-emerald-600 dark:fill-emerald-400"
+        x="400"
+        y="188"
+        fontSize="9"
+      >
+        {"do"}
+      </text>
+      <circle
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        cx="460"
+        cy="230"
+        r="16"
+        strokeWidth="2"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="460"
+        y="235"
+        fontWeight="600"
+      >
+        {"g"}
+      </text>
+      <text
+        className="font-sans fill-emerald-600 dark:fill-emerald-400"
+        x="460"
+        y="258"
+        fontSize="9"
+      >
+        {"dog"}
+      </text>
+      <circle
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        cx="20"
+        cy="15"
+        r="8"
+        strokeWidth="1.5"
+      />
+      <text
+        className="font-sans fill-muted-foreground"
+        x="60"
+        y="19"
+        fontSize="10"
+        textAnchor="start"
+      >
+        {"= end of word"}
+      </text>
+    </g>
+  </svg>
+</Figure>
+
+## Trie node implementation
+
+### TrieNode and trie
+
+```ts
+class TrieNode {
+  children: Map<string, TrieNode> = new Map();
+  isEnd = false;
+}
+
+class Trie {
+  private root = new TrieNode();
+
+  insert(word: string): void {
+    let node = this.root;
+    for (const char of word) {
+      if (!node.children.has(char)) {
+        node.children.set(char, new TrieNode());
+      }
+      node = node.children.get(char)!;
+    }
+    node.isEnd = true;
+  }
+
+  search(word: string): boolean {
+    const node = this._traverse(word);
+    return node !== null && node.isEnd;
+  }
+
+  startsWith(prefix: string): boolean {
+    return this._traverse(prefix) !== null;
+  }
+
+  private _traverse(str: string): TrieNode | null {
+    let node = this.root;
+    for (const char of str) {
+      if (!node.children.has(char)) return null;
+      node = node.children.get(char)!;
+    }
+    return node;
+  }
+}
+```
+
+<Callout title="Map or array for children?">
+  A `Map<string, TrieNode>` is flexible and handles any character set. If you only need lowercase English, a fixed array of 26 slots (`children[char.charCodeAt(0) - 97]`) is slightly faster thanks to better cache behaviour. Either is fine in an interview.
+</Callout>
+
+## Word search in a trie
+
+A common extension is to support `.` as a wildcard that matches any single character. `search` becomes recursive: when it meets a dot, it tries every child.
+
+```ts
+class WordDictionary {
+  private root = new TrieNode();
+
+  addWord(word: string): void {
+    let node = this.root;
+    for (const char of word) {
+      if (!node.children.has(char)) {
+        node.children.set(char, new TrieNode());
+      }
+      node = node.children.get(char)!;
+    }
+    node.isEnd = true;
+  }
+
+  search(word: string): boolean {
+    return this._search(word, 0, this.root);
+  }
+
+  private _search(word: string, idx: number, node: TrieNode): boolean {
+    if (idx === word.length) return node.isEnd;
+
+    const char = word[idx];
+
+    if (char === ".") {
+      // Wildcard: try every child
+      for (const child of node.children.values()) {
+        if (this._search(word, idx + 1, child)) return true;
+      }
+      return false;
+    }
+
+    const next = node.children.get(char);
+    if (!next) return false;
+    return this._search(word, idx + 1, next);
+  }
+}
+
+// const dict = new WordDictionary();
+// dict.addWord("bad");  dict.addWord("dad");  dict.addWord("mad");
+// dict.search("pad")  → false
+// dict.search(".ad")  → true  (matches bad, dad, mad)
+// dict.search("b..")  → true  (matches bad)
+```
+
+<Callout title="Wildcard complexity" tone="warning">
+  Without wildcards, trie search is O(m). A pattern made entirely of dots may
+  have to explore every path of length m, which is up to 26^m paths, although it
+  can never visit more nodes than the trie holds. Most real patterns have only a
+  few dots, so they run far faster than the worst case.
+</Callout>
+
+## Autocomplete with a trie
+
+Given a prefix, return every stored word that starts with it. Walk to the prefix node, then run a depth-first search from there, collecting words as you go.
+
+```ts
+class AutocompleteTrie {
+  private root = new TrieNode();
+
+  insert(word: string): void {
+    let node = this.root;
+    for (const char of word) {
+      if (!node.children.has(char)) {
+        node.children.set(char, new TrieNode());
+      }
+      node = node.children.get(char)!;
+    }
+    node.isEnd = true;
+  }
+
+  autocomplete(prefix: string): string[] {
+    let node = this.root;
+    for (const char of prefix) {
+      if (!node.children.has(char)) return [];
+      node = node.children.get(char)!;
+    }
+
+    const results: string[] = [];
+    this._collect(node, prefix, results);
+    return results;
+  }
+
+  private _collect(node: TrieNode, path: string, results: string[]): void {
+    if (node.isEnd) results.push(path);
+
+    for (const [char, child] of node.children) {
+      this._collect(child, path + char, results);
+    }
+  }
+}
+
+// const trie = new AutocompleteTrie();
+// ["cat","car","card","care","do","dog"].forEach(w => trie.insert(w));
+// trie.autocomplete("car")  → ["car", "card", "care"]
+// trie.autocomplete("do")   → ["do", "dog"]
+// trie.autocomplete("b")    → []
+```
+
+<Callout title="The collect pattern">
+  Walking to the prefix node takes O(p). The search below it visits each
+  descendant once, which is at most O(k), where k is the total number of
+  characters in the matching words. That is far faster than scanning a whole
+  dictionary.
+</Callout>
+
+## Complexity analysis
+
+How does a trie compare with other structures for common string operations? Here **m** is the word length, **n** the number of stored words and **p** the prefix length.
+
+| Operation             | Trie      | Hash map | Sorted array   |
+| --------------------- | --------- | -------- | -------------- |
+| Insert                | O(m)      | O(m)     | O(m log n + n) |
+| Search exact word     | O(m)      | O(m)     | O(m log n)     |
+| Prefix check          | O(p)      | O(n·p)   | O(p log n)     |
+| All words with prefix | O(p + k)  | O(n·m)   | O(p log n + k) |
+| Wildcard search       | O(26^m)\* | O(n·m)   | O(n·m)         |
+| Space                 | O(n·m·Σ)  | O(n·m)   | O(n·m)         |
+
+\* Worst case; real patterns do much better. Σ is the alphabet size (26 for lowercase English), and the trie's space assumes a fixed array of Σ slots per node. k is the total number of characters in the results. Inserting into a sorted array is a binary search plus an O(n) shift.
+
+<Callout title="When not to use a trie">
+  Each trie node carries its own overhead, so tries use more memory than hash
+  maps. If you only need exact lookups with no prefix queries, a hash map is
+  simpler and leaner. Reach for a trie when prefix queries are central to the
+  problem.
+</Callout>
+
+## Try it: build a trie
+
+Insert a few words and watch the tree grow, then search for a prefix to see its path highlighted.
+
+<Widget widgetKey="dsa:trie" />

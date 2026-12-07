@@ -25,6 +25,8 @@ export const widgetRegistry: Record<string, WidgetLoader> = {
   "dsa:dynamic-programming": () => import("./dsa/dynamic-programming"),
   "dsa:intervals": () => import("./dsa/intervals"),
   "dsa:bit-manipulation": () => import("./dsa/bit-manipulation"),
+  "itinerary:easter-trip-2026": () => import("./itinerary/itinerary"),
+  "demo:lazy-loading": () => import("./demo/lazy-loading"),
 };
 
 export type { WidgetComponent, WidgetLoader, WidgetProps } from "./types";

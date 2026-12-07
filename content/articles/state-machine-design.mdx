@@ -1,0 +1,622 @@
+---
+kind: article
+slug: state-machine-design
+title: "State machine design"
+description: "Mental models for debugging complex systems: dig out the hidden state machines in your code, make impossible states unrepresentable, and debug by asking where expected and actual state diverged."
+category: software-engineering
+format: tutorial
+tags:
+  - architecture
+  - design-patterns
+  - react
+publishedAt: "2026-02-03"
+widgets: []
+---
+
+## Chapter 1: mental modelling and system archaeology
+
+### The core problem
+
+Complex systems often hide **implicit state machines** in scattered booleans, effects and conditional renders. Before you can debug well, you need to dig those structures out and make them visible.
+
+Looking at tangled code and pulling out a clear picture of how it behaves is one of the most valuable debugging skills you can build. Thinking in state machines gives you a framework for it, even when you are not using a state machine library.
+
+### Example: a video player state machine
+
+<Figure>
+  <svg
+    className="mx-auto h-auto max-w-full fill-foreground"
+    viewBox="0 0 400 160"
+    width="400"
+    height="160"
+    role="img"
+    aria-label="A video player state machine: load() moves Idle to Loading, ready moves Loading to Playing, fail moves Loading to Error, and pause() and play() switch between Playing and Paused"
+  >
+    <defs>
+      <marker
+        id="cSt-1-arrow"
+        markerWidth="10"
+        markerHeight="10"
+        refX="9"
+        refY="3"
+        orient="auto"
+      >
+        <path className="fill-primary" d="M0,0 L0,6 L9,3 z" />
+      </marker>
+    </defs>
+    <circle
+      className="fill-card stroke-emerald-600 dark:stroke-emerald-400"
+      cx="50"
+      cy="80"
+      r="28"
+      strokeWidth="2"
+    />
+    <text
+      className="font-sans fill-foreground"
+      x="50"
+      y="84"
+      textAnchor="middle"
+      fontSize="10"
+    >
+      {"Idle"}
+    </text>
+    <polygon
+      className="fill-emerald-600 dark:fill-emerald-400"
+      points="12,80 22,74 22,86"
+    />
+    <circle
+      className="fill-card stroke-emerald-600 dark:stroke-emerald-400"
+      cx="140"
+      cy="80"
+      r="28"
+      strokeWidth="2"
+    />
+    <text
+      className="font-sans fill-foreground"
+      x="140"
+      y="84"
+      textAnchor="middle"
+      fontSize="10"
+    >
+      {"Loading"}
+    </text>
+    <circle
+      className="fill-card stroke-emerald-600 dark:stroke-emerald-400"
+      cx="250"
+      cy="50"
+      r="28"
+      strokeWidth="2"
+    />
+    <text
+      className="font-sans fill-foreground"
+      x="250"
+      y="54"
+      textAnchor="middle"
+      fontSize="10"
+    >
+      {"Playing"}
+    </text>
+    <circle
+      className="fill-card stroke-emerald-600 dark:stroke-emerald-400"
+      cx="250"
+      cy="110"
+      r="28"
+      strokeWidth="2"
+    />
+    <text
+      className="font-sans fill-foreground"
+      x="250"
+      y="114"
+      textAnchor="middle"
+      fontSize="10"
+    >
+      {"Paused"}
+    </text>
+    <circle
+      className="stroke-primary"
+      cx="350"
+      cy="80"
+      r="32"
+      fill="none"
+      strokeWidth="2"
+    />
+    <circle
+      className="fill-primary/10 stroke-primary"
+      cx="350"
+      cy="80"
+      r="26"
+      strokeWidth="2"
+    />
+    <text
+      className="font-sans fill-primary"
+      x="350"
+      y="84"
+      textAnchor="middle"
+      fontSize="10"
+    >
+      {"Error"}
+    </text>
+    <path
+      className="stroke-primary"
+      d="M78,80 L108,80"
+      fill="none"
+      strokeWidth="1.5"
+      markerEnd="url(#cSt-1-arrow)"
+    />
+    <text
+      className="font-sans fill-primary"
+      x="93"
+      y="72"
+      textAnchor="middle"
+      fontSize="8"
+    >
+      {"load()"}
+    </text>
+    <path
+      className="stroke-primary"
+      d="M165,68 Q195,40 222,50"
+      fill="none"
+      strokeWidth="1.5"
+      markerEnd="url(#cSt-1-arrow)"
+    />
+    <text
+      className="font-sans fill-primary"
+      x="190"
+      y="42"
+      textAnchor="middle"
+      fontSize="8"
+    >
+      {"ready"}
+    </text>
+    <path
+      className="stroke-primary"
+      d="M168,88 Q220,130 320,85"
+      fill="none"
+      strokeWidth="1.5"
+      markerEnd="url(#cSt-1-arrow)"
+    />
+    <text
+      className="font-sans fill-primary"
+      x="240"
+      y="130"
+      textAnchor="middle"
+      fontSize="8"
+    >
+      {"fail"}
+    </text>
+    <path
+      className="stroke-primary"
+      d="M258,78 L258,88"
+      fill="none"
+      strokeWidth="1.5"
+      markerEnd="url(#cSt-1-arrow)"
+    />
+    <text
+      className="font-sans fill-primary"
+      x="275"
+      y="82"
+      textAnchor="middle"
+      fontSize="8"
+    >
+      {"pause()"}
+    </text>
+    <path
+      className="stroke-primary"
+      d="M242,88 L242,72"
+      fill="none"
+      strokeWidth="1.5"
+      markerEnd="url(#cSt-1-arrow)"
+    />
+    <text
+      className="font-sans fill-primary"
+      x="225"
+      y="82"
+      textAnchor="middle"
+      fontSize="8"
+    >
+      {"play()"}
+    </text>
+  </svg>
+</Figure>
+
+The diagram spells out which states exist and which transitions are allowed. A video cannot be playing and paused at the same time, and pressing play does nothing while it is still loading.
+
+### Extraction techniques
+
+When you reverse-engineer an existing system, work through four steps:
+
+1. **Identify the nouns.** Look for things that have distinct modes or phases. In a video editor these might be clips, the playhead, the timeline, the selection and the transport controls. Each noun is a candidate for its own state machine.
+2. **Find the verbs.** Which actions cause change? They become your transitions: play, pause, select, drag, drop, cut, split. List every user action and system event that can happen.
+3. **Map the impossible states.** Can a video be playing _and_ paused? Can a clip be selected, mid-drag _and_ deleted? If the code allows combinations that should not exist, you have found bugs waiting to happen. With _n_ booleans there are 2<sup>n</sup> possible combinations, and most of them are usually invalid.
+4. **Trace the happy path.** Walk through the ideal user journey from start to finish. At each step, ask: what if the user goes off course here? What if an error occurs? What if they do this twice in quick succession?
+
+<Callout title='The "print the universe" technique'>
+  When you are lost in a complex system, log every state change with a timestamp
+  and a stack trace. Spotting patterns across the logs often reveals the hidden
+  state machine faster than reading the code. Look for sequences that repeat,
+  states that should not coexist, and transitions that happen in the wrong
+  order.
+</Callout>
+
+## Chapter 2: core concepts
+
+### States
+
+States are the distinct, mutually exclusive modes your system can be in. It is in exactly one state at a time, although hierarchical machines allow states to nest.
+
+<Callout title="Key insight">
+  Boolean flags multiply. Three booleans give 8 possible combinations; a single
+  state variable with three values gives exactly 3, all of them intended.
+</Callout>
+
+```ts
+// Avoid: four booleans allow 2⁴ = 16 combinations
+const [isLoading, setIsLoading] = useState(false);
+const [hasError, setHasError] = useState(false);
+const [hasData, setHasData] = useState(false);
+const [isStale, setIsStale] = useState(false);
+
+// Prefer: one state variable that only holds valid values
+type State = "idle" | "loading" | "success" | "error";
+const [state, setState] = useState<State>("idle");
+```
+
+### Transitions
+
+Transitions are the events that change state. Crucially, each transition is only valid from particular states, and that restriction is what prevents bugs.
+
+```ts
+// Transitions define WHAT can happen and WHEN
+const transitions = {
+  idle: { FETCH: "loading" },
+  loading: {
+    RESOLVE: "success",
+    REJECT: "error",
+  },
+  error: { RETRY: "loading" },
+  success: { RESET: "idle" },
+};
+
+// Invalid transitions are simply ignored
+send("RESOLVE"); // does nothing unless the state is "loading"
+```
+
+### Guards
+
+Guards are conditions that must hold for a transition to happen. They let you add business rules without breaking the state model.
+
+```ts
+const transitions = {
+  error: {
+    RETRY: {
+      target: "loading",
+      // Guard: only allow a retry while under the limit
+      guard: (context) => context.retries < 3,
+      // Action: count the retry when the transition happens
+      action: (context) => ({
+        ...context,
+        retries: context.retries + 1,
+      }),
+    },
+  },
+};
+
+// The transition is blocked when the guard returns false
+```
+
+### Context (extended state)
+
+Context is data that is not one of the finite states but travels with the machine: form values, API responses, counters, the current selection. It changes through actions attached to transitions, never by direct mutation.
+
+```ts
+interface Context {
+  data: User | null;
+  error: Error | null;
+  retries: number;
+  lastFetchTime: number;
+}
+
+// Context is updated by actions on transitions
+const machine = {
+  context: { data: null, error: null, retries: 0, lastFetchTime: 0 },
+  states: {
+    success: {
+      // An entry action runs whenever the machine enters this state
+      entry: (ctx, event) => ({
+        ...ctx,
+        data: event.payload,
+        lastFetchTime: Date.now(),
+      }),
+    },
+  },
+};
+```
+
+| Concept    | What it is                                      | Example                                   |
+| ---------- | ----------------------------------------------- | ----------------------------------------- |
+| State      | A distinct mode (finite and mutually exclusive) | `"idle"`, `"loading"`, `"playing"`        |
+| Transition | An event that moves between states              | `FETCH`, `PLAY`, `DROP`                   |
+| Guard      | A condition that must hold for a transition     | `retries < 3`, `isValid(data)`            |
+| Context    | Extra data that travels with the machine        | `{ user, error, retryCount }`             |
+| Action     | A side effect triggered by a transition         | Log an event, update context, call an API |
+
+## Chapter 3: applying this to debugging
+
+### The debugging mindset
+
+Most bugs are **state bugs** in disguise. The question is not "what is wrong?" but "what state is the system _actually_ in, and what state do I _expect_ it to be in?"
+
+Framed that way, the path forward is clearer: find the exact moment the expected and actual states diverged, then work out which event caused it.
+
+### Common bug patterns
+
+**Race condition**
+
+- **Symptom:** stale data appears after navigating, or the UI shows outdated information now and then.
+- **Cause:** request A starts, then request B. B resolves first and updates the UI. Then A resolves and overwrites B's data, even though A is now out of date.
+- **Fix:** track which request is current with an `AbortController` or a request ID, and ignore any response that does not match.
+
+**Impossible state**
+
+- **Symptom:** the UI shows a loading spinner _and_ an error message, or a button looks enabled and disabled at once.
+- **Cause:** several boolean flags combine into states that should not exist. Setting `isLoading = true` without clearing `hasError` produces an "impossible" combination.
+- **Fix:** replace the booleans with a single discriminated union such as `"idle" | "loading" | "error" | "success"`, so impossible states cannot be represented at all.
+
+**Missing transition**
+
+- **Symptom:** a button sometimes does nothing, or the user gets stuck in a state with no way out.
+- **Cause:** the user can reach some state, but no transition leads back to idle or on to completion.
+- **Fix:** audit every state. Make sure each one either has a way out or is explicitly marked as final, and add transitions for recovering from errors.
+
+### The divergence questions
+
+When debugging, work through these five questions in order:
+
+1. **What state do I EXPECT the system to be in right now?** Write it down before you start investigating.
+2. **What state is it ACTUALLY in?** Log it or inspect it; do not assume. Add `console.log` or `debugger` statements.
+3. **When did expected and actual DIVERGE?** Binary-search the timeline: when was it last correct?
+4. **Which event or transition caused the divergence?** What user action or system event happened at that moment?
+5. **Should that transition have been POSSIBLE from that state?** If yes, the transition logic is wrong. If no, something allowed an invalid transition.
+
+<Callout title="A common debugging mistake" tone="warning">
+  Do not start "fixing" code until you can say exactly which state divergence
+  happened and why. Premature fixes often hide the real bug or introduce new
+  ones.
+</Callout>
+
+## Chapter 4: implementation patterns
+
+### Formal state machine libraries
+
+Libraries such as XState (with Stately's visual editor) and Robot give you complete state machine implementations, with visualisers, dev-time inspectors and TypeScript support.
+
+```ts
+// A library-agnostic sketch in the style of XState v4
+const { createMachine, assign } = StateMachineLib;
+
+const timelineMachine = createMachine({
+  id: "timeline",
+  initial: "idle",
+  context: {
+    clips: [],
+    selectedClipId: null,
+    playheadPosition: 0,
+  },
+  states: {
+    idle: {
+      on: {
+        SELECT_CLIP: {
+          actions: assign({
+            selectedClipId: (_, event) => event.clipId,
+          }),
+        },
+        PLAY: "playing",
+        START_DRAG: "dragging",
+      },
+    },
+    playing: {
+      on: {
+        PAUSE: "idle",
+        TICK: {
+          actions: assign({
+            playheadPosition: (ctx) => ctx.playheadPosition + 1,
+          }),
+        },
+      },
+    },
+    dragging: {
+      on: {
+        DROP: { target: "idle", actions: "handleDrop" },
+        CANCEL: "idle",
+      },
+    },
+  },
+});
+```
+
+**Reach for a formal library when:**
+
+- the UI flow has many states (five or more);
+- you want visual debugging tools such as state machine inspectors;
+- you need parallel or hierarchical (nested) states;
+- the team wants shared, visual documentation of the states.
+
+### A lightweight `useReducer` pattern
+
+For simpler flows, React's `useReducer` gives you state machine behaviour with no extra dependencies.
+
+```ts
+type State =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "success"; data: Data }
+  | { status: "error"; error: Error };
+
+type Action =
+  | { type: "FETCH" }
+  | { type: "RESOLVE"; data: Data }
+  | { type: "REJECT"; error: Error }
+  | { type: "RESET" };
+
+function reducer(state: State, action: Action): State {
+  // Switch on the CURRENT STATE first, then on the action
+  switch (state.status) {
+    case "idle":
+      if (action.type === "FETCH") return { status: "loading" };
+      return state; // ignore invalid transitions
+
+    case "loading":
+      if (action.type === "RESOLVE")
+        return { status: "success", data: action.data };
+      if (action.type === "REJECT")
+        return { status: "error", error: action.error };
+      return state;
+
+    case "error":
+      if (action.type === "FETCH") return { status: "loading" };
+      if (action.type === "RESET") return { status: "idle" };
+      return state;
+
+    case "success":
+      if (action.type === "RESET") return { status: "idle" };
+      return state;
+
+    default:
+      return state;
+  }
+}
+```
+
+**Reach for `useReducer` when:**
+
+- the flow is simple (two to four states);
+- you would rather avoid an extra dependency;
+- TypeScript's exhaustiveness checking gives you enough safety;
+- you are fitting into existing state management such as MobX or Redux.
+
+### Integrating with MobX
+
+State machine thinking fits MobX stores well. Keep a single observable state property and derive everything else with computed values.
+
+```ts
+class TimelineStore {
+  state: "idle" | "playing" | "dragging" = "idle";
+  playheadPosition = 0;
+  selectedClipId: string | null = null;
+
+  constructor() {
+    makeAutoObservable(this);
+  }
+
+  // Computed: derive UI state from the machine state
+  get canPlay() {
+    return this.state === "idle";
+  }
+
+  get canDrag() {
+    return this.state === "idle";
+  }
+
+  get isDragging() {
+    return this.state === "dragging";
+  }
+
+  // Actions only allow valid transitions
+  play() {
+    if (this.state !== "idle") return; // guard
+    this.state = "playing";
+  }
+
+  pause() {
+    if (this.state !== "playing") return;
+    this.state = "idle";
+  }
+
+  startDrag(clipId: string) {
+    if (this.state !== "idle") return;
+    this.selectedClipId = clipId;
+    this.state = "dragging";
+  }
+
+  drop() {
+    if (this.state !== "dragging") return;
+    // Handle the drop...
+    this.state = "idle";
+  }
+}
+```
+
+<Callout title="MobX and state machines">
+  Keep transitions in MobX actions, and treat each action as a guarded
+  transition: check the current state before changing it. That prevents
+  impossible states without a separate library.
+</Callout>
+
+## Chapter 5: check your understanding
+
+### Multiple choice
+
+**Q1. What is the main advantage of a single state variable over several booleans?**
+
+- **A.** It renders faster
+- **B.** It prevents impossible combinations of state
+- **C.** It uses less memory
+- **D.** It is quicker to type
+
+**Q2. In a state machine, a guard is used to:**
+
+- **A.** Protect the machine from invalid input
+- **B.** Add conditions that must hold for a transition to happen
+- **C.** Stop users reaching certain states
+- **D.** Cache state for performance
+
+**Q3. When debugging, what should you ask FIRST?**
+
+- **A.** What is the error message?
+- **B.** Who wrote this code?
+- **C.** What state do I expect, and what state is it actually in?
+- **D.** Is there a library that fixes this?
+
+**Q4. Which bug pattern is described by "the UI shows a loading spinner AND an error message"?**
+
+- **A.** Race condition
+- **B.** Impossible state
+- **C.** Missing transition
+- **D.** Context leak
+
+**Q5. In a MobX store that uses state machine patterns, transitions should be:**
+
+- **A.** Direct assignments to the state property from anywhere
+- **B.** Guarded actions that check the current state before transitioning
+- **C.** Handled by a separate transition service
+- **D.** Triggered only by React components
+
+### Short answer
+
+**Q6.** Explain the "print the universe" debugging technique in two or three sentences.
+
+**Q7.** What is "context" in a state machine, and how does it differ from "state"? Give an example of each.
+
+**Q8.** Describe a race condition bug and explain how state machine thinking helps prevent it.
+
+**Q9.** When would you choose a formal state machine library over `useReducer`?
+
+### Answers
+
+**Q1:** B. A single state variable prevents impossible combinations of state.
+
+**Q2:** B. A guard adds conditions that must hold for a transition to happen.
+
+**Q3:** C. Start with what state you expect and what state the system is actually in.
+
+**Q4:** B. Impossible state.
+
+**Q5:** B. Guarded actions that check the current state before transitioning.
+
+**Q6:** Log every state change with a timestamp and a stack trace. Spotting patterns across the logs reveals the hidden state machine faster than reading the code. Look for repeated sequences, states that should not coexist, and transitions in an unexpected order.
+
+**Q7:** State is a distinct, finite mode such as `"idle"`, `"loading"` or `"error"`. Context is extra data that travels with the machine but is not one of the finite states, such as `{ retryCount: 2, userData: {...} }`. State decides which transitions are valid; context supplies data to guards and actions.
+
+**Q8:** Request A starts, then request B. B resolves first, then A resolves and overwrites B's newer data. State machine thinking helps by recording which request is current in context and using a guard to ignore stale responses.
+
+**Q9:** Use a formal library when you have five or more states, want visual debugging tools, need parallel or hierarchical states, or want shared documentation for the team. Use `useReducer` for simpler flows of two to four states, or when you want to avoid a dependency.

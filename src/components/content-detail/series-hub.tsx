@@ -29,12 +29,19 @@ export function SeriesHub({ series }: { series: SeriesContent }): ReactNode {
               <li key={chapter.slug}>
                 <Link
                   href={`/${series.category}/${series.slug}/${chapter.slug}/`}
-                  className="flex items-center gap-4 rounded-xl border border-border bg-card p-6 transition-colors hover:border-primary"
+                  className="flex h-full items-baseline gap-4 rounded-xl border border-border bg-card p-6 transition-colors hover:border-primary"
                 >
                   <span className="font-mono text-xs text-muted-foreground tabular-nums">
                     {chapter.number}
                   </span>
-                  <span className="text-lg font-medium">{chapter.title}</span>
+                  <span className="flex flex-col gap-2">
+                    <span className="text-lg font-medium">{chapter.title}</span>
+                    {chapter.description ? (
+                      <span className="text-sm text-muted-foreground">
+                        {chapter.description}
+                      </span>
+                    ) : null}
+                  </span>
                 </Link>
               </li>
             ))}

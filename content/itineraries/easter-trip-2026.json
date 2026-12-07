@@ -1,24 +1,82 @@
 {
   "kind": "itinerary",
   "slug": "easter-trip-2026",
-  "title": "Easter road trip 2026",
-  "description": "A two-day NSW coast road trip with stops, cafes, and a backup plan.",
+  "title": "Easter road trip: Good Friday",
+  "description": "A Good Friday day trip from Wentworth Point to The Entrance on the NSW Central Coast, with two lookouts and a gluten-free friendly lunch on the way.",
   "category": "travel-and-plans",
   "format": "resource",
   "tags": ["nsw", "road-trip"],
   "publishedAt": "2026-03-10",
+  "tripDate": "2026-04-03",
+  "notice": {
+    "title": "Good Friday heads up",
+    "body": "Cafes are exempt from the NSW restricted trading laws, but call ahead to check their hours, and expect a public holiday surcharge of around 10 to 15% in many places. Both lookouts are free and open whenever the roads are. West Head is inside Ku-ring-gai Chase National Park, so allow $12 per vehicle for park entry. Check the national park and venue websites before you go."
+  },
   "stops": [
     {
-      "name": "Depart Sydney",
-      "time": "08:00",
+      "name": "Depart Wentworth Point",
+      "shortName": "Depart",
+      "time": "9:30 AM",
       "kind": "drive",
-      "coords": [-33.8688, 151.2093],
-      "notes": "Fuel up before leaving the city."
+      "duration": "Start of the day",
+      "address": "Wentworth Point, Sydney NSW",
+      "mapsQuery": "Wentworth Point NSW Australia",
+      "notes": "Head north for a morning of coastal views and lookouts."
     },
     {
-      "name": "Coffee at Kiama",
-      "time": "09:30",
-      "kind": "cafe"
+      "name": "West Head Lookout",
+      "shortName": "West Head",
+      "time": "About 10:30 AM",
+      "kind": "stop",
+      "area": "Ku-ring-gai Chase National Park",
+      "duration": "25 min stop",
+      "address": "End of West Head Rd, Ku-ring-gai Chase NSW 2084",
+      "mapsQuery": "West Head Lookout Ku-ring-gai Chase NSW 2084",
+      "rating": { "score": 4.8, "reviews": 2502 },
+      "notes": "Views over Pittwater, Broken Bay, Barrenjoey Headland and its lighthouse.",
+      "extras": [
+        "$12 per vehicle national park entry",
+        "About a 50 m walk from the car park to the lookout",
+        "Gates open from 6 AM during daylight saving"
+      ]
+    },
+    {
+      "name": "Painter's Rock Lookout",
+      "shortName": "Painter's Rock",
+      "time": "About 11:30 AM",
+      "kind": "stop",
+      "duration": "25 min stop",
+      "address": "233 Morgans Rd, Marlow NSW 2775",
+      "mapsQuery": "233 Morgans Rd Marlow NSW 2775",
+      "rating": { "score": 4.8, "reviews": 31 },
+      "notes": "Wide views up the Hawkesbury River into the wilderness, right next to the car park, so there is no walk. Free entry, about 2 km off the M1."
+    },
+    {
+      "name": "Bellyfish Cafe, Terrigal",
+      "shortName": "Bellyfish",
+      "time": "About 12:15 PM",
+      "kind": "cafe",
+      "duration": "60 min stop",
+      "address": "Shops 3 & 4/112 Terrigal Esplanade, Terrigal NSW 2260",
+      "mapsQuery": "Bellyfish Cafe 112 Terrigal Esplanade Terrigal NSW 2260",
+      "rating": { "score": 4.5, "reviews": 932 },
+      "notes": "A beachside cafe with confirmed gluten-free options and staff who take dietary needs seriously. It opens from 5 AM daily and is exempt from Good Friday trading rules, but it is still worth confirming.",
+      "backup": {
+        "name": "Tommy's Cafe",
+        "address": "1a Gertrude Pl, Gosford NSW 2250",
+        "mapsQuery": "Tommy's Cafe 1a Gertrude Pl Gosford NSW 2250",
+        "rating": { "score": 4.4, "reviews": 1027 }
+      }
+    },
+    {
+      "name": "Arrive at the hotel, The Entrance",
+      "shortName": "Hotel",
+      "time": "About 1:30 to 2:00 PM",
+      "kind": "hotel",
+      "duration": "About a 20 min drive from Terrigal",
+      "address": "The Entrance, Central Coast NSW",
+      "mapsQuery": "The Entrance NSW Australia",
+      "notes": "Check in and settle in. The rest of the afternoon is for the water."
     }
   ]
 }

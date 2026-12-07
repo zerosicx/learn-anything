@@ -1,0 +1,753 @@
+---
+description: "Nodes joined by pointers, trading random access for cheap insertion and deletion."
+---
+
+## What is a linked list?
+
+A linked list is a linear data structure where each element, called a **node**, holds a value and a pointer to the next node. Unlike an array, the nodes are not stored side by side in memory. Each one can live anywhere, connected to the next only by its pointer.
+
+Because of that, inserting or removing next to a node you already hold is O(1): you just reroute pointers. Reaching the i-th element, though, means walking from the head, so random access is O(n).
+
+| Operation                             | Array                      | Linked List                 |
+| ------------------------------------- | -------------------------- | --------------------------- |
+| Access by index                       | O(1)                       | O(n)                        |
+| Search                                | O(n)                       | O(n)                        |
+| Insert at head                        | O(n)                       | O(1)                        |
+| Insert at tail                        | O(1)\*                     | O(1)\*\*                    |
+| Insert or delete next to a known node | O(n)                       | O(1)                        |
+| Memory                                | Contiguous, cache-friendly | Scattered, pointer overhead |
+
+\* Amortised for dynamic arrays. \*\* With a tail pointer.
+
+<Figure>
+  <svg
+    className="mx-auto h-auto max-w-full fill-foreground"
+    viewBox="0 0 650 100"
+    width="650"
+    role="img"
+    aria-label="A singly linked list: head points to 4, then 7, 1 and 9, and the last node's next is null"
+  >
+    <defs>
+      <marker
+        id="c06-1-arrowLL"
+        viewBox="0 0 10 10"
+        refX="10"
+        refY="5"
+        markerWidth="6"
+        markerHeight="6"
+        orient="auto"
+      >
+        <path className="fill-foreground" d="M0,0 L10,5 L0,10 Z" />
+      </marker>
+    </defs>
+    <g className="font-mono" fontSize="12">
+      <text
+        className="font-sans fill-primary"
+        x="30"
+        y="25"
+        fontSize="10"
+        fontWeight="600"
+      >
+        {"head"}
+      </text>
+      <line
+        className="stroke-primary"
+        x1="45"
+        y1="28"
+        x2="45"
+        y2="38"
+        strokeWidth="1.5"
+        markerEnd="url(#c06-1-arrowLL)"
+      />
+      <rect
+        className="fill-card stroke-foreground"
+        x="15"
+        y="42"
+        width="65"
+        height="35"
+        rx="4"
+        strokeWidth="1.5"
+      />
+      <line
+        className="stroke-foreground"
+        x1="50"
+        y1="42"
+        x2="50"
+        y2="77"
+        strokeWidth="1"
+      />
+      <text x="32" y="64" textAnchor="middle">
+        {"4"}
+      </text>
+      <text className="fill-muted-foreground" x="57" y="60" fontSize="8">
+        {"next"}
+      </text>
+      <line
+        className="stroke-foreground"
+        x1="80"
+        y1="59"
+        x2="120"
+        y2="59"
+        strokeWidth="1.5"
+        markerEnd="url(#c06-1-arrowLL)"
+      />
+      <rect
+        className="fill-card stroke-foreground"
+        x="125"
+        y="42"
+        width="65"
+        height="35"
+        rx="4"
+        strokeWidth="1.5"
+      />
+      <line
+        className="stroke-foreground"
+        x1="160"
+        y1="42"
+        x2="160"
+        y2="77"
+        strokeWidth="1"
+      />
+      <text x="142" y="64" textAnchor="middle">
+        {"7"}
+      </text>
+      <text className="fill-muted-foreground" x="167" y="60" fontSize="8">
+        {"next"}
+      </text>
+      <line
+        className="stroke-foreground"
+        x1="190"
+        y1="59"
+        x2="230"
+        y2="59"
+        strokeWidth="1.5"
+        markerEnd="url(#c06-1-arrowLL)"
+      />
+      <rect
+        className="fill-card stroke-foreground"
+        x="235"
+        y="42"
+        width="65"
+        height="35"
+        rx="4"
+        strokeWidth="1.5"
+      />
+      <line
+        className="stroke-foreground"
+        x1="270"
+        y1="42"
+        x2="270"
+        y2="77"
+        strokeWidth="1"
+      />
+      <text x="252" y="64" textAnchor="middle">
+        {"1"}
+      </text>
+      <text className="fill-muted-foreground" x="277" y="60" fontSize="8">
+        {"next"}
+      </text>
+      <line
+        className="stroke-foreground"
+        x1="300"
+        y1="59"
+        x2="340"
+        y2="59"
+        strokeWidth="1.5"
+        markerEnd="url(#c06-1-arrowLL)"
+      />
+      <rect
+        className="fill-card stroke-foreground"
+        x="345"
+        y="42"
+        width="65"
+        height="35"
+        rx="4"
+        strokeWidth="1.5"
+      />
+      <line
+        className="stroke-foreground"
+        x1="380"
+        y1="42"
+        x2="380"
+        y2="77"
+        strokeWidth="1"
+      />
+      <text x="362" y="64" textAnchor="middle">
+        {"9"}
+      </text>
+      <text className="fill-muted-foreground" x="387" y="60" fontSize="8">
+        {"next"}
+      </text>
+      <line
+        className="stroke-foreground"
+        x1="410"
+        y1="59"
+        x2="450"
+        y2="59"
+        strokeWidth="1.5"
+        markerEnd="url(#c06-1-arrowLL)"
+      />
+      <text
+        className="font-sans fill-muted-foreground"
+        x="460"
+        y="64"
+        fontSize="12"
+        fontStyle="italic"
+      >
+        {"null"}
+      </text>
+    </g>
+  </svg>
+</Figure>
+
+## Singly linked list implementation
+
+### ListNode
+
+```ts
+class ListNode<T> {
+  constructor(
+    public val: T,
+    public next: ListNode<T> | null = null,
+  ) {}
+}
+```
+
+### LinkedList class
+
+```ts
+class LinkedList<T> {
+  private head: ListNode<T> | null = null;
+  private size = 0;
+
+  append(val: T): void {
+    const node = new ListNode(val);
+    if (!this.head) {
+      this.head = node;
+    } else {
+      let curr = this.head;
+      while (curr.next) curr = curr.next;
+      curr.next = node;
+    }
+    this.size++;
+  }
+
+  prepend(val: T): void {
+    this.head = new ListNode(val, this.head);
+    this.size++;
+  }
+
+  delete(val: T): boolean {
+    if (!this.head) return false;
+
+    if (this.head.val === val) {
+      this.head = this.head.next;
+      this.size--;
+      return true;
+    }
+
+    let curr = this.head;
+    while (curr.next) {
+      if (curr.next.val === val) {
+        curr.next = curr.next.next;
+        this.size--;
+        return true;
+      }
+      curr = curr.next;
+    }
+    return false;
+  }
+
+  find(val: T): ListNode<T> | null {
+    let curr = this.head;
+    while (curr) {
+      if (curr.val === val) return curr;
+      curr = curr.next;
+    }
+    return null;
+  }
+
+  toArray(): T[] {
+    const result: T[] = [];
+    let curr = this.head;
+    while (curr) {
+      result.push(curr.val);
+      curr = curr.next;
+    }
+    return result;
+  }
+
+  get length(): number {
+    return this.size;
+  }
+}
+```
+
+## Doubly linked list
+
+A doubly linked list gives each node a `prev` pointer as well. You can then delete any node in O(1) without first finding the one before it, and walk the list in both directions. The cost is one extra pointer per node.
+
+```ts
+class DoublyNode<T> {
+  constructor(
+    public val: T,
+    public prev: DoublyNode<T> | null = null,
+    public next: DoublyNode<T> | null = null,
+  ) {}
+}
+
+class DoublyLinkedList<T> {
+  private head: DoublyNode<T> | null = null;
+  private tail: DoublyNode<T> | null = null;
+  private size = 0;
+
+  append(val: T): DoublyNode<T> {
+    const node = new DoublyNode(val);
+    if (!this.tail) {
+      this.head = this.tail = node;
+    } else {
+      node.prev = this.tail;
+      this.tail.next = node;
+      this.tail = node;
+    }
+    this.size++;
+    return node;
+  }
+
+  prepend(val: T): DoublyNode<T> {
+    const node = new DoublyNode(val);
+    if (!this.head) {
+      this.head = this.tail = node;
+    } else {
+      node.next = this.head;
+      this.head.prev = node;
+      this.head = node;
+    }
+    this.size++;
+    return node;
+  }
+
+  remove(node: DoublyNode<T>): void {
+    if (node.prev) node.prev.next = node.next;
+    else this.head = node.next;
+
+    if (node.next) node.next.prev = node.prev;
+    else this.tail = node.prev;
+
+    node.prev = node.next = null;
+    this.size--;
+  }
+
+  moveToFront(node: DoublyNode<T>): void {
+    this.remove(node);
+    node.next = this.head;
+    if (this.head) this.head.prev = node;
+    this.head = node;
+    if (!this.tail) this.tail = node;
+    this.size++;
+  }
+
+  get headNode(): DoublyNode<T> | null {
+    return this.head;
+  }
+  get tailNode(): DoublyNode<T> | null {
+    return this.tail;
+  }
+  get length(): number {
+    return this.size;
+  }
+}
+```
+
+## Reverse a linked list
+
+Reversing a linked list is the classic pointer manipulation problem. There are two approaches: iterative, in constant space, and recursive, which uses O(n) space on the call stack.
+
+### Iterative
+
+```ts
+function reverseList(head: ListNode<number> | null): ListNode<number> | null {
+  let prev: ListNode<number> | null = null;
+  let curr = head;
+
+  while (curr) {
+    const next = curr.next; // Save next before we overwrite it
+    curr.next = prev; // Reverse the pointer
+    prev = curr; // Advance prev
+    curr = next; // Advance curr
+  }
+
+  return prev; // prev is the new head
+}
+```
+
+### Recursive
+
+```ts
+function reverseListRecursive(
+  head: ListNode<number> | null,
+): ListNode<number> | null {
+  if (!head || !head.next) return head;
+
+  const newHead = reverseListRecursive(head.next);
+
+  // head.next is the last node of the reversed sublist
+  // Make it point back to head
+  head.next.next = head;
+  head.next = null;
+
+  return newHead;
+}
+```
+
+<Callout title="Pointer manipulation pitfall" tone="warning">
+  Always save `curr.next` before you overwrite it. Once you set `curr.next =
+  prev`, the original next node is gone for good. This is the most common linked
+  list bug of all.
+</Callout>
+
+## Detect a cycle: Floyd's algorithm
+
+How do you tell whether a linked list has a cycle? You cannot just walk to the end and look for `null`, because with a cycle there is no end and you would loop forever. Floyd's cycle detection uses two pointers at different speeds: **slow** moves one step and **fast** moves two. If there is a cycle they will meet; if there is not, fast reaches `null`.
+
+```ts
+function hasCycle(head: ListNode<number> | null): boolean {
+  let slow = head;
+  let fast = head;
+
+  while (fast && fast.next) {
+    slow = slow!.next;
+    fast = fast.next.next;
+
+    if (slow === fast) return true;
+  }
+
+  return false;
+}
+```
+
+<Callout title="Why does this work?">
+  Think of the cycle as a running track. Once both pointers are on it, fast
+  gains one position on slow every step. The gap shrinks by one each time, so
+  they must meet, and it happens before slow finishes one lap.
+</Callout>
+
+<Figure>
+  <svg
+    className="mx-auto h-auto max-w-full fill-foreground"
+    viewBox="0 0 550 180"
+    width="550"
+    role="img"
+    aria-label="Six nodes where 6 links back to 3, forming the cycle 3, 4, 5, 6; slow and fast pointers move around it"
+  >
+    <defs>
+      <marker
+        id="c06-2-arrowCycle"
+        viewBox="0 0 10 10"
+        refX="10"
+        refY="5"
+        markerWidth="6"
+        markerHeight="6"
+        orient="auto"
+      >
+        <path className="fill-foreground" d="M0,0 L10,5 L0,10 Z" />
+      </marker>
+    </defs>
+    <g className="font-mono" fontSize="12">
+      <rect
+        className="fill-card stroke-foreground"
+        x="20"
+        y="50"
+        width="50"
+        height="32"
+        rx="4"
+        strokeWidth="1.5"
+      />
+      <text x="45" y="71" textAnchor="middle">
+        {"1"}
+      </text>
+      <line
+        className="stroke-foreground"
+        x1="70"
+        y1="66"
+        x2="95"
+        y2="66"
+        strokeWidth="1.5"
+        markerEnd="url(#c06-2-arrowCycle)"
+      />
+      <rect
+        className="fill-card stroke-foreground"
+        x="100"
+        y="50"
+        width="50"
+        height="32"
+        rx="4"
+        strokeWidth="1.5"
+      />
+      <text x="125" y="71" textAnchor="middle">
+        {"2"}
+      </text>
+      <line
+        className="stroke-foreground"
+        x1="150"
+        y1="66"
+        x2="175"
+        y2="66"
+        strokeWidth="1.5"
+        markerEnd="url(#c06-2-arrowCycle)"
+      />
+      <rect
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        x="180"
+        y="50"
+        width="50"
+        height="32"
+        rx="4"
+        strokeWidth="2"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="205"
+        y="71"
+        textAnchor="middle"
+        fontWeight="700"
+      >
+        {"3"}
+      </text>
+      <line
+        className="stroke-foreground"
+        x1="230"
+        y1="66"
+        x2="265"
+        y2="66"
+        strokeWidth="1.5"
+        markerEnd="url(#c06-2-arrowCycle)"
+      />
+      <rect
+        className="fill-card stroke-foreground"
+        x="270"
+        y="50"
+        width="50"
+        height="32"
+        rx="4"
+        strokeWidth="1.5"
+      />
+      <text x="295" y="71" textAnchor="middle">
+        {"4"}
+      </text>
+      <line
+        className="stroke-foreground"
+        x1="320"
+        y1="72"
+        x2="345"
+        y2="100"
+        strokeWidth="1.5"
+        markerEnd="url(#c06-2-arrowCycle)"
+      />
+      <rect
+        className="fill-card stroke-foreground"
+        x="320"
+        y="105"
+        width="50"
+        height="32"
+        rx="4"
+        strokeWidth="1.5"
+      />
+      <text x="345" y="126" textAnchor="middle">
+        {"5"}
+      </text>
+      <line
+        className="stroke-foreground"
+        x1="320"
+        y1="121"
+        x2="265"
+        y2="121"
+        strokeWidth="1.5"
+        markerEnd="url(#c06-2-arrowCycle)"
+      />
+      <rect
+        className="fill-card stroke-foreground"
+        x="215"
+        y="105"
+        width="50"
+        height="32"
+        rx="4"
+        strokeWidth="1.5"
+      />
+      <text x="240" y="126" textAnchor="middle">
+        {"6"}
+      </text>
+      <line
+        className="stroke-foreground"
+        x1="225"
+        y1="105"
+        x2="210"
+        y2="82"
+        strokeWidth="1.5"
+        markerEnd="url(#c06-2-arrowCycle)"
+      />
+      <text
+        className="font-sans fill-emerald-600 dark:fill-emerald-400"
+        x="205"
+        y="42"
+        fontSize="10"
+        textAnchor="middle"
+        fontWeight="600"
+      >
+        {"cycle start"}
+      </text>
+      <text
+        className="font-sans fill-primary"
+        x="45"
+        y="44"
+        fontSize="10"
+        textAnchor="middle"
+      >
+        {"slow"}
+      </text>
+      <text
+        className="font-sans fill-primary"
+        x="125"
+        y="44"
+        fontSize="10"
+        textAnchor="middle"
+      >
+        {"fast"}
+      </text>
+      <text
+        className="font-sans fill-muted-foreground"
+        x="275"
+        y="165"
+        fontSize="11"
+        textAnchor="middle"
+      >
+        {"Cycle: 3 → 4 → 5 → 6 → 3"}
+      </text>
+    </g>
+  </svg>
+</Figure>
+
+## Merge two sorted lists
+
+Given two sorted linked lists, merge them into one sorted list. A **dummy head** removes the edge cases, because you never have to special-case which list supplies the first node.
+
+```ts
+function mergeTwoLists(
+  l1: ListNode<number> | null,
+  l2: ListNode<number> | null,
+): ListNode<number> | null {
+  const dummy = new ListNode(0);
+  let tail = dummy;
+
+  while (l1 && l2) {
+    if (l1.val <= l2.val) {
+      tail.next = l1;
+      l1 = l1.next;
+    } else {
+      tail.next = l2;
+      l2 = l2.next;
+    }
+    tail = tail.next;
+  }
+
+  tail.next = l1 ?? l2;
+  return dummy.next;
+}
+```
+
+<Callout title="The dummy head pattern">
+  A dummy (sentinel) node at the front of a list removes the null check for the
+  first insertion. The real list starts at `dummy.next`. You will use this in
+  almost every problem that builds a linked list.
+</Callout>
+
+## LRU cache
+
+An LRU (least recently used) cache throws out the entry that was used longest ago when it is full. It combines two structures: a **doubly linked list** that keeps the order in O(1), most recent at the head and least recent at the tail, and a **hash map** for O(1) lookup by key.
+
+```ts
+class LRUNode {
+  constructor(
+    public key: number,
+    public val: number,
+    public prev: LRUNode | null = null,
+    public next: LRUNode | null = null,
+  ) {}
+}
+
+class LRUCache {
+  private capacity: number;
+  private map = new Map<number, LRUNode>();
+  // Sentinel nodes avoid null checks
+  private head = new LRUNode(0, 0);
+  private tail = new LRUNode(0, 0);
+
+  constructor(capacity: number) {
+    this.capacity = capacity;
+    this.head.next = this.tail;
+    this.tail.prev = this.head;
+  }
+
+  private remove(node: LRUNode): void {
+    node.prev!.next = node.next;
+    node.next!.prev = node.prev;
+  }
+
+  private insertAfterHead(node: LRUNode): void {
+    node.next = this.head.next;
+    node.prev = this.head;
+    this.head.next!.prev = node;
+    this.head.next = node;
+  }
+
+  get(key: number): number {
+    const node = this.map.get(key);
+    if (!node) return -1;
+
+    this.remove(node);
+    this.insertAfterHead(node);
+    return node.val;
+  }
+
+  put(key: number, value: number): void {
+    if (this.map.has(key)) {
+      this.remove(this.map.get(key)!);
+    }
+
+    const node = new LRUNode(key, value);
+    this.map.set(key, node);
+    this.insertAfterHead(node);
+
+    if (this.map.size > this.capacity) {
+      const lru = this.tail.prev!;
+      this.remove(lru);
+      this.map.delete(lru.key);
+    }
+  }
+}
+```
+
+<Callout title="Why a doubly linked list and a hash map?">
+  The hash map gives O(1) lookup by key. The doubly linked list gives O(1)
+  removal and insertion to keep track of recency. Neither can do both on its
+  own: arrays have O(n) removal, and a plain hash map has no notion of order.
+</Callout>
+
+## Complexity summary
+
+| Operation / Problem               | Time     | Space       |
+| --------------------------------- | -------- | ----------- |
+| Singly LL: prepend                | O(1)     | O(1)        |
+| Singly LL: append (no tail ptr)   | O(n)     | O(1)        |
+| Singly LL: delete / find          | O(n)     | O(1)        |
+| Doubly LL: remove given node      | O(1)     | O(1)        |
+| Reverse a Linked List (iterative) | O(n)     | O(1)        |
+| Detect Cycle (Floyd)              | O(n)     | O(1)        |
+| Merge Two Sorted Lists            | O(n + m) | O(1)        |
+| LRU Cache: get / put              | O(1)     | O(capacity) |
+
+## Try it: linked list
+
+Build a linked list by appending, prepending and deleting nodes, and watch the pointers update as you go.
+
+<Widget widgetKey="dsa:linked-list" />

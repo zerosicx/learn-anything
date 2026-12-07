@@ -1,56 +1,761 @@
 ---
-description: "How arrays sit in memory, why indexing is constant time, how dynamic arrays grow, and when a hash map is the better fit."
+description: "Contiguous memory, index-based access, and the data structures that power everything else."
 ---
 
 ## What is an array?
 
-An array is a contiguous block of memory where each element sits at a fixed
-offset from the start. Because elements sit side by side, you can jump to any
-index in constant time: the CPU just calculates
-`base_address + index * element_size`.
+An array is the simplest data structure there is: a contiguous block of memory where each element sits at a fixed offset from the start. Because the elements are side by side, you can jump to any index in constant time. The CPU just works out `base_address + index × element_size`.
+
+That direct access is what makes arrays so useful. There is no traversal and no pointer chasing, only arithmetic.
+
+<Figure>
+  <svg
+    className="mx-auto h-auto max-w-full fill-foreground"
+    viewBox="0 0 620 120"
+    width="620"
+    role="img"
+    aria-label="Six array cells holding 10 to 60 at indices 0 to 5, each labelled with a memory address four bytes after the last"
+  >
+    <g className="font-mono" fontSize="14" textAnchor="middle">
+      <rect
+        className="fill-card stroke-foreground"
+        x="10"
+        y="20"
+        width="80"
+        height="50"
+        rx="6"
+        strokeWidth="2"
+      />
+      <text className="fill-foreground" x="50" y="51" fontWeight="500">
+        {"10"}
+      </text>
+      <text className="fill-muted-foreground" x="50" y="90" fontSize="11">
+        {"0"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="100"
+        y="20"
+        width="80"
+        height="50"
+        rx="6"
+        strokeWidth="2"
+      />
+      <text className="fill-foreground" x="140" y="51" fontWeight="500">
+        {"20"}
+      </text>
+      <text className="fill-muted-foreground" x="140" y="90" fontSize="11">
+        {"1"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="190"
+        y="20"
+        width="80"
+        height="50"
+        rx="6"
+        strokeWidth="2"
+      />
+      <text className="fill-foreground" x="230" y="51" fontWeight="500">
+        {"30"}
+      </text>
+      <text className="fill-muted-foreground" x="230" y="90" fontSize="11">
+        {"2"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="280"
+        y="20"
+        width="80"
+        height="50"
+        rx="6"
+        strokeWidth="2"
+      />
+      <text className="fill-foreground" x="320" y="51" fontWeight="500">
+        {"40"}
+      </text>
+      <text className="fill-muted-foreground" x="320" y="90" fontSize="11">
+        {"3"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="370"
+        y="20"
+        width="80"
+        height="50"
+        rx="6"
+        strokeWidth="2"
+      />
+      <text className="fill-foreground" x="410" y="51" fontWeight="500">
+        {"50"}
+      </text>
+      <text className="fill-muted-foreground" x="410" y="90" fontSize="11">
+        {"4"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="460"
+        y="20"
+        width="80"
+        height="50"
+        rx="6"
+        strokeWidth="2"
+      />
+      <text className="fill-foreground" x="500" y="51" fontWeight="500">
+        {"60"}
+      </text>
+      <text className="fill-muted-foreground" x="500" y="90" fontSize="11">
+        {"5"}
+      </text>
+      <text className="fill-primary" x="50" y="14" fontSize="9">
+        {"0x00"}
+      </text>
+      <text className="fill-primary" x="140" y="14" fontSize="9">
+        {"0x04"}
+      </text>
+      <text className="fill-primary" x="230" y="14" fontSize="9">
+        {"0x08"}
+      </text>
+      <text className="fill-primary" x="320" y="14" fontSize="9">
+        {"0x0C"}
+      </text>
+      <text className="fill-primary" x="410" y="14" fontSize="9">
+        {"0x10"}
+      </text>
+      <text className="fill-primary" x="500" y="14" fontSize="9">
+        {"0x14"}
+      </text>
+    </g>
+    <line
+      className="stroke-muted-foreground"
+      x1="550"
+      y1="45"
+      x2="600"
+      y2="45"
+      strokeWidth="1.5"
+      strokeDasharray="4,3"
+    />
+    <text
+      className="fill-muted-foreground font-sans"
+      x="580"
+      y="62"
+      fontSize="10"
+      textAnchor="middle"
+    >
+      {"…"}
+    </text>
+  </svg>
+</Figure>
 
 <Callout title="Key insight">
-  Array access is O(1) because the address of any element can be computed
-  directly from its index. Hash maps, heaps and many other structures build on
-  this.
+  Array access is O(1) because the memory address of any element can be computed
+  straight from its index. Hash maps, heaps and many other structures are built
+  on this.
 </Callout>
 
 ## Dynamic arrays in TypeScript
 
-In lower-level languages like C, an array has a fixed size. JavaScript gives you
-dynamic arrays that resize automatically: when you push beyond the current
-capacity, the engine allocates a larger block (typically double), copies every
-element across, and frees the old one.
+In lower-level languages like C, an array has a fixed size: you allocate a block of memory and that is all you get. JavaScript, and so TypeScript, gives you **dynamic arrays** that resize themselves.
+
+When you push past the current capacity, the engine allocates a new, larger block (usually 1.5 to 2 times the old size), copies every element across and frees the old block. Most `push` calls are O(1), but the occasional one is O(n) because of the copy. Amortised over many pushes, it averages out to O(1).
 
 ```ts
+// Creating and manipulating arrays in TypeScript
 const nums: number[] = [1, 2, 3, 4, 5];
 
-nums.push(6); // amortised O(1)
-nums.pop(); // O(1)
-nums.unshift(0); // O(n): every element shifts right
-nums.shift(); // O(n): every element shifts left
+// push: append to the end, amortised O(1)
+nums.push(6); // [1, 2, 3, 4, 5, 6]
+
+// pop: remove from the end, O(1)
+nums.pop(); // [1, 2, 3, 4, 5]
+
+// unshift: insert at the start, O(n) because every element shifts right
+nums.unshift(0); // [0, 1, 2, 3, 4, 5]
+
+// shift: remove from the start, O(n) because every element shifts left
+nums.shift(); // [1, 2, 3, 4, 5]
 ```
 
-<Widget widgetKey="dsa:array" />
+<Callout title="Watch out" tone="warning">
+  `unshift` and `shift` are O(n) because every element after the insertion or
+  removal point has to move. If you insert at the front a lot, use a deque or a
+  linked list instead.
+</Callout>
 
-| Operation       | Time     | Space |
-| --------------- | -------- | ----- |
-| Access by index | O(1)     | O(1)  |
-| Push (end)      | O(1)\*   | O(1)  |
-| Pop (end)       | O(1)     | O(1)  |
-| Unshift (start) | O(n)     | O(1)  |
-| Search (sorted) | O(log n) | O(1)  |
+## Common array operations
 
-\* Amortised. An occasional resize makes a single push O(n), but averaged over
-many pushes it is constant.
+| Operation         | Description            | Time     | Space |
+| ----------------- | ---------------------- | -------- | ----- |
+| Access by index   | Read or write `arr[i]` | O(1)     | O(1)  |
+| Push (end)        | Append to end          | O(1)\*   | O(1)  |
+| Pop (end)         | Remove from end        | O(1)     | O(1)  |
+| Unshift (start)   | Insert at beginning    | O(n)     | O(1)  |
+| Shift (start)     | Remove from beginning  | O(n)     | O(1)  |
+| Search (unsorted) | Linear scan            | O(n)     | O(1)  |
+| Search (sorted)   | Binary search          | O(log n) | O(1)  |
+| Insert at index   | Splice at position `i` | O(n)     | O(1)  |
+| Delete at index   | Splice and shift       | O(n)     | O(1)  |
+
+\* Amortised O(1). An occasional resize makes a single push O(n), but averaged over many pushes the cost is constant.
 
 ## Hash maps
 
-A hash map stores key-value pairs with near-constant-time lookup. It runs a key
-through a hash function to produce an index, then stores the value at that index
-in an underlying array. When two keys land in the same bucket (a collision), the
-most common fix is chaining: each bucket holds a small list of entries.
+A hash map (also called a hash table or dictionary) stores key-value pairs with close to constant-time lookup. You run the key through a **hash function** to get a numeric index, then store the value at that index in an underlying array.
 
-With a good hash function and a sensible load factor, lookups, inserts and
-deletes are all O(1) on average. "Have I seen this before?" questions collapse
-to a single pass with a `Map`.
+A good hash function spreads keys evenly across the buckets. When two keys hash to the same index, that is a **collision**, and you need a strategy for it. The most common one is **chaining**: each bucket holds a linked list (or an array) of every key-value pair that hashed to that index.
+
+<Figure>
+  <svg
+    className="mx-auto h-auto max-w-full fill-foreground"
+    viewBox="0 0 560 260"
+    width="560"
+    role="img"
+    aria-label="Three keys pass through hash(key) % capacity into five buckets, each bucket chaining its key-value pairs"
+  >
+    <defs>
+      <marker
+        id="c01-2-arrowHead"
+        markerWidth="8"
+        markerHeight="6"
+        refX="8"
+        refY="3"
+        orient="auto"
+      >
+        <polygon className="fill-primary" points="0 0, 8 3, 0 6" />
+      </marker>
+    </defs>
+    <g className="font-sans" fontSize="12">
+      <text
+        className="fill-foreground"
+        x="30"
+        y="22"
+        fontWeight="500"
+        fontSize="13"
+      >
+        {"Keys"}
+      </text>
+      <rect
+        className="fill-primary/10 stroke-primary"
+        x="10"
+        y="35"
+        width="90"
+        height="30"
+        rx="5"
+        strokeWidth="1.5"
+      />
+      <text
+        className="fill-primary font-mono"
+        x="55"
+        y="55"
+        textAnchor="middle"
+        fontSize="11"
+      >
+        {'"name"'}
+      </text>
+      <rect
+        className="fill-primary/10 stroke-primary"
+        x="10"
+        y="75"
+        width="90"
+        height="30"
+        rx="5"
+        strokeWidth="1.5"
+      />
+      <text
+        className="fill-primary font-mono"
+        x="55"
+        y="95"
+        textAnchor="middle"
+        fontSize="11"
+      >
+        {'"age"'}
+      </text>
+      <rect
+        className="fill-primary/10 stroke-primary"
+        x="10"
+        y="115"
+        width="90"
+        height="30"
+        rx="5"
+        strokeWidth="1.5"
+      />
+      <text
+        className="fill-primary font-mono"
+        x="55"
+        y="135"
+        textAnchor="middle"
+        fontSize="11"
+      >
+        {'"city"'}
+      </text>
+      <rect
+        className="fill-foreground"
+        x="140"
+        y="60"
+        width="100"
+        height="50"
+        rx="8"
+      />
+      <text
+        className="fill-background"
+        x="190"
+        y="82"
+        textAnchor="middle"
+        fontSize="11"
+        fontWeight="500"
+      >
+        {"hash(key)"}
+      </text>
+      <text
+        className="fill-muted-foreground"
+        x="190"
+        y="98"
+        textAnchor="middle"
+        fontSize="10"
+      >
+        {"% capacity"}
+      </text>
+      <line
+        className="stroke-primary"
+        x1="100"
+        y1="50"
+        x2="140"
+        y2="75"
+        strokeWidth="1.5"
+        markerEnd="url(#c01-2-arrowHead)"
+      />
+      <line
+        className="stroke-primary"
+        x1="100"
+        y1="90"
+        x2="140"
+        y2="85"
+        strokeWidth="1.5"
+        markerEnd="url(#c01-2-arrowHead)"
+      />
+      <line
+        className="stroke-primary"
+        x1="100"
+        y1="130"
+        x2="140"
+        y2="95"
+        strokeWidth="1.5"
+        markerEnd="url(#c01-2-arrowHead)"
+      />
+      <text
+        className="fill-foreground"
+        x="310"
+        y="22"
+        fontWeight="500"
+        fontSize="13"
+      >
+        {"Buckets"}
+      </text>
+      <rect
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        x="290"
+        y="35"
+        width="50"
+        height="30"
+        rx="4"
+        strokeWidth="1.5"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="315"
+        y="55"
+        textAnchor="middle"
+        fontWeight="500"
+      >
+        {"0"}
+      </text>
+      <rect
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        x="290"
+        y="75"
+        width="50"
+        height="30"
+        rx="4"
+        strokeWidth="1.5"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="315"
+        y="95"
+        textAnchor="middle"
+        fontWeight="500"
+      >
+        {"1"}
+      </text>
+      <rect
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        x="290"
+        y="115"
+        width="50"
+        height="30"
+        rx="4"
+        strokeWidth="1.5"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="315"
+        y="135"
+        textAnchor="middle"
+        fontWeight="500"
+      >
+        {"2"}
+      </text>
+      <rect
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        x="290"
+        y="155"
+        width="50"
+        height="30"
+        rx="4"
+        strokeWidth="1.5"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="315"
+        y="175"
+        textAnchor="middle"
+        fontWeight="500"
+      >
+        {"3"}
+      </text>
+      <rect
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        x="290"
+        y="195"
+        width="50"
+        height="30"
+        rx="4"
+        strokeWidth="1.5"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="315"
+        y="215"
+        textAnchor="middle"
+        fontWeight="500"
+      >
+        {"4"}
+      </text>
+      <line
+        className="stroke-emerald-600 dark:stroke-emerald-400"
+        x1="240"
+        y1="75"
+        x2="290"
+        y2="50"
+        strokeWidth="1.5"
+        markerEnd="url(#c01-2-arrowHead)"
+      />
+      <line
+        className="stroke-emerald-600 dark:stroke-emerald-400"
+        x1="240"
+        y1="85"
+        x2="290"
+        y2="130"
+        strokeWidth="1.5"
+        markerEnd="url(#c01-2-arrowHead)"
+      />
+      <line
+        className="stroke-emerald-600 dark:stroke-emerald-400"
+        x1="240"
+        y1="95"
+        x2="290"
+        y2="90"
+        strokeWidth="1.5"
+        markerEnd="url(#c01-2-arrowHead)"
+      />
+      <rect
+        className="fill-card stroke-foreground"
+        x="360"
+        y="35"
+        width="110"
+        height="30"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text
+        className="font-mono"
+        x="415"
+        y="55"
+        textAnchor="middle"
+        fontSize="10"
+      >
+        {'"name":"Ada"'}
+      </text>
+      <line
+        className="stroke-foreground"
+        x1="340"
+        y1="50"
+        x2="360"
+        y2="50"
+        strokeWidth="1.5"
+        markerEnd="url(#c01-2-arrowHead)"
+      />
+      <rect
+        className="fill-card stroke-foreground"
+        x="360"
+        y="75"
+        width="110"
+        height="30"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text
+        className="font-mono"
+        x="415"
+        y="95"
+        textAnchor="middle"
+        fontSize="10"
+      >
+        {'"age": 36'}
+      </text>
+      <line
+        className="stroke-foreground"
+        x1="340"
+        y1="90"
+        x2="360"
+        y2="90"
+        strokeWidth="1.5"
+        markerEnd="url(#c01-2-arrowHead)"
+      />
+      <rect
+        className="fill-card stroke-foreground"
+        x="360"
+        y="115"
+        width="110"
+        height="30"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text
+        className="font-mono"
+        x="415"
+        y="135"
+        textAnchor="middle"
+        fontSize="10"
+      >
+        {'"city":"Ldn"'}
+      </text>
+      <line
+        className="stroke-foreground"
+        x1="340"
+        y1="130"
+        x2="360"
+        y2="130"
+        strokeWidth="1.5"
+        markerEnd="url(#c01-2-arrowHead)"
+      />
+      <text
+        className="fill-muted-foreground"
+        x="360"
+        y="175"
+        fontSize="11"
+        fontStyle="italic"
+      >
+        {"empty"}
+      </text>
+      <text
+        className="fill-muted-foreground"
+        x="360"
+        y="215"
+        fontSize="11"
+        fontStyle="italic"
+      >
+        {"empty"}
+      </text>
+      <text
+        className="fill-muted-foreground"
+        x="310"
+        y="250"
+        fontSize="10"
+        textAnchor="middle"
+      >
+        {"Collision → chaining: linked list at each bucket"}
+      </text>
+    </g>
+  </svg>
+</Figure>
+
+<Callout title="Average-case O(1)">
+  With a good hash function and a sensible load factor, lookups, inserts and
+  deletes are all O(1) on average. In the worst case every key lands in the same
+  bucket and they degrade to O(n), which is why the quality of the hash function
+  matters.
+</Callout>
+
+## Implementing a HashMap in TypeScript
+
+Let's build a hash map from scratch using chaining for collision resolution. Each bucket is an array of key-value pairs. When the load factor exceeds a threshold, we resize.
+
+```ts
+class HashMap<K, V> {
+  private buckets: [K, V][][];
+  private _size: number = 0;
+  private readonly LOAD_FACTOR = 0.75;
+
+  constructor(capacity = 16) {
+    this.buckets = Array.from({ length: capacity }, () => []);
+  }
+
+  get size(): number {
+    return this._size;
+  }
+
+  private hash(key: K): number {
+    const str = String(key);
+    let h = 0;
+    for (let i = 0; i < str.length; i++) {
+      h = (h << 5) - h + str.charCodeAt(i);
+      h |= 0; // Convert to 32-bit integer
+    }
+    return Math.abs(h) % this.buckets.length;
+  }
+
+  set(key: K, value: V): void {
+    const idx = this.hash(key);
+    const bucket = this.buckets[idx];
+
+    for (const pair of bucket) {
+      if (pair[0] === key) {
+        pair[1] = value;
+        return;
+      }
+    }
+
+    bucket.push([key, value]);
+    this._size++;
+
+    if (this._size / this.buckets.length > this.LOAD_FACTOR) {
+      this.resize();
+    }
+  }
+
+  get(key: K): V | undefined {
+    const bucket = this.buckets[this.hash(key)];
+    for (const [k, v] of bucket) {
+      if (k === key) return v;
+    }
+    return undefined;
+  }
+
+  has(key: K): boolean {
+    return this.buckets[this.hash(key)].some(([k]) => k === key);
+  }
+
+  delete(key: K): boolean {
+    const idx = this.hash(key);
+    const bucket = this.buckets[idx];
+    const i = bucket.findIndex(([k]) => k === key);
+    if (i === -1) return false;
+    bucket.splice(i, 1);
+    this._size--;
+    return true;
+  }
+
+  private resize(): void {
+    const old = this.buckets;
+    this.buckets = Array.from({ length: old.length * 2 }, () => []);
+    this._size = 0;
+    for (const bucket of old) {
+      for (const [k, v] of bucket) {
+        this.set(k, v);
+      }
+    }
+  }
+}
+```
+
+## Hash sets
+
+A hash set is a hash map that stores only keys, with no values. It answers one question, "is this element in the set?", in O(1) average time. JavaScript's built-in `Set` works exactly this way.
+
+```ts
+const seen = new Set<number>();
+
+seen.add(1); // Set { 1 }
+seen.add(2); // Set { 1, 2 }
+seen.add(1); // Set { 1, 2 }: duplicates are ignored
+
+seen.has(2); // true, O(1) lookup
+seen.delete(1); // true, O(1) removal
+seen.size; // 1
+
+// Common use: deduplication
+const unique = [...new Set([1, 2, 2, 3, 3, 3])]; // [1, 2, 3]
+```
+
+<Callout title="When to use Set vs Map">
+  Use a **Set** when you only care about membership ("have I seen this
+  before?"). Use a **Map** when you need to associate a value with each key
+  ("how many times have I seen this?").
+</Callout>
+
+## Key patterns
+
+### Frequency counting
+
+This is the most common use of a hash map in interview problems: count how many times each element appears. It unlocks problems like "find duplicates", "top K frequent elements" and "valid anagram".
+
+```ts
+function frequencyCount(arr: number[]): Map<number, number> {
+  const freq = new Map<number, number>();
+  for (const num of arr) {
+    freq.set(num, (freq.get(num) ?? 0) + 1);
+  }
+  return freq;
+}
+
+// Example: are two strings anagrams?
+function isAnagram(s: string, t: string): boolean {
+  if (s.length !== t.length) return false;
+  const count = new Map<string, number>();
+  for (const c of s) count.set(c, (count.get(c) ?? 0) + 1);
+  for (const c of t) {
+    const val = count.get(c);
+    if (!val) return false;
+    count.set(c, val - 1);
+  }
+  return true;
+}
+```
+
+### Two sum pattern
+
+The classic problem: given an array and a target, find two numbers that add up to the target. Brute force checks every pair in O(n²). A hash map gets it down to O(n) by remembering what you have seen as you go.
+
+```ts
+function twoSum(nums: number[], target: number): [number, number] | null {
+  const seen = new Map<number, number>(); // value → index
+
+  for (let i = 0; i < nums.length; i++) {
+    const complement = target - nums[i];
+    const j = seen.get(complement);
+
+    if (j !== undefined) {
+      return [j, i];
+    }
+    seen.set(nums[i], i);
+  }
+
+  return null;
+}
+
+// twoSum([2, 7, 11, 15], 9) → [0, 1]
+// Because nums[0] + nums[1] = 2 + 7 = 9
+```
+
+<Callout title="The complement trick">
+  Instead of asking "which two numbers sum to target?", ask "for each number, is
+  its complement (target − number) already in my map?" That turns a nested loop
+  into a single pass.
+</Callout>
+
+## Try it: dynamic array
+
+Push and pop values to watch a dynamic array grow and shrink. Each cell is one element, and the capacity doubles when the array fills up.
+
+<Widget widgetKey="dsa:array" />

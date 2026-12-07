@@ -2,7 +2,7 @@
   "kind": "series",
   "slug": "dsa",
   "title": "Data Structures & Algorithms in TypeScript",
-  "description": "The core data structures and algorithm patterns, explained from first principles with TypeScript implementations and live visualisers.",
+  "description": "The core data structures and algorithm patterns, explained from first principles with TypeScript code and live visualisers. Chapters follow the NeetCode roadmap and are ordered so each one builds on the last.",
   "category": "software-engineering",
   "format": "tutorial",
   "tags": ["dsa", "typescript"],
@@ -11,8 +11,121 @@
     {
       "label": "Foundations",
       "chapters": [
-        { "slug": "01-arrays-and-hashing", "title": "Arrays & Hashing" },
-        { "slug": "02-two-pointers", "title": "Two Pointers" }
+        {
+          "slug": "01-arrays-and-hashing",
+          "title": "Arrays & Hashing",
+          "description": "Dynamic arrays, hash maps and hash sets: the building blocks of almost every algorithm."
+        },
+        {
+          "slug": "02-two-pointers",
+          "title": "Two Pointers",
+          "description": "Converging and diverging pointer techniques for sorted arrays and strings."
+        },
+        {
+          "slug": "03-stacks",
+          "title": "Stacks",
+          "description": "The LIFO structure, how to implement it, and the monotonic stack pattern."
+        }
+      ]
+    },
+    {
+      "label": "Search & sliding patterns",
+      "chapters": [
+        {
+          "slug": "04-binary-search",
+          "title": "Binary Search",
+          "description": "Divide-and-conquer search on sorted data, with its variations and edge cases."
+        },
+        {
+          "slug": "05-sliding-window",
+          "title": "Sliding Window",
+          "description": "Fixed and variable-size windows for substring and subarray problems."
+        }
+      ]
+    },
+    {
+      "label": "Linked structures",
+      "chapters": [
+        {
+          "slug": "06-linked-lists",
+          "title": "Linked Lists",
+          "description": "Singly and doubly linked lists, pointer manipulation and the fast and slow pointer technique."
+        }
+      ]
+    },
+    {
+      "label": "Tree structures",
+      "chapters": [
+        {
+          "slug": "07-trees",
+          "title": "Trees",
+          "description": "Binary trees, binary search trees, depth-first and breadth-first traversal, and common tree patterns."
+        },
+        {
+          "slug": "08-tries",
+          "title": "Tries",
+          "description": "Prefix trees for fast string operations like autocomplete, spell check and word search."
+        },
+        {
+          "slug": "09-heap",
+          "title": "Heap / Priority Queue",
+          "description": "Min and max heaps, heap sort, and a priority queue built from scratch."
+        }
+      ]
+    },
+    {
+      "label": "Recursive patterns",
+      "chapters": [
+        {
+          "slug": "10-backtracking",
+          "title": "Backtracking",
+          "description": "Systematically exploring a solution space: subsets, permutations and combinations."
+        }
+      ]
+    },
+    {
+      "label": "Graph algorithms",
+      "chapters": [
+        {
+          "slug": "11-graphs",
+          "title": "Graphs",
+          "description": "Representations, BFS, DFS, topological sort, union-find and shortest paths."
+        }
+      ]
+    },
+    {
+      "label": "Optimisation techniques",
+      "chapters": [
+        {
+          "slug": "12-dynamic-programming",
+          "title": "Dynamic Programming",
+          "description": "Memoisation, tabulation, and breaking a problem into overlapping subproblems."
+        },
+        {
+          "slug": "13-greedy",
+          "title": "Greedy",
+          "description": "Making the locally best choice at each step to reach a globally best answer."
+        },
+        {
+          "slug": "14-intervals",
+          "title": "Intervals",
+          "description": "Merging, inserting and scheduling with interval problems."
+        }
+      ]
+    },
+    {
+      "label": "Mathematical & bitwise",
+      "chapters": [
+        {
+          "slug": "15-math-and-geometry",
+          "title": "Math & Geometry",
+          "description": "Modular arithmetic, GCD, primes, matrix rotation and geometric algorithms."
+        },
+        {
+          "slug": "16-bit-manipulation",
+          "title": "Bit Manipulation",
+          "description": "Bitwise operators, the common tricks, and problems you can solve at the bit level."
+        }
       ]
     }
   ]

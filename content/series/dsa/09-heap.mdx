@@ -1,0 +1,692 @@
+---
+description: "Reach the smallest or largest element quickly: the engine behind priority queues, scheduling and top-K problems."
+---
+
+## What is a heap?
+
+A **heap** is a _complete binary tree_ stored in an array, where every parent is ordered against its children. In a **min-heap** every parent is ≤ its children; in a **max-heap** every parent is ≥ its children.
+
+"Complete" means every level is full except possibly the last, which fills from left to right. That lets us store the tree flat in an array with no gaps and no pointers.
+
+<Callout title="Parent and child index formulas (0-indexed)">
+  - **Parent of i:** `Math.floor((i - 1) / 2)`
+  - **Left child of i:** `2 * i + 1`
+  - **Right child of i:** `2 * i + 2`
+
+These formulas are all you need to move around the tree without any node or pointer objects.
+
+</Callout>
+
+Why does this matter? A heap gives you the minimum (or maximum) in O(1) and supports insertion and removal in O(log n). That makes it the natural choice whenever you keep asking "what is the most urgent item?": task schedulers, Dijkstra's algorithm, running medians and merging k sorted sources.
+
+## Heap structure
+
+Here is a min-heap shown as a tree and as the array underneath it. Notice how the array fills level by level, left to right.
+
+<Figure>
+  <svg
+    className="mx-auto h-auto max-w-full fill-foreground"
+    viewBox="0 0 700 300"
+    width="700"
+    role="img"
+    aria-label="A min-heap of 1, 3, 5, 7, 9, 8, 10 and 12 drawn as a tree with each node's array index, above the same values as an array, with the parent, left and right index formulas worked through for index 5 and index 1"
+  >
+    <g className="font-mono" fontSize="13" textAnchor="middle">
+      <text
+        className="font-sans fill-muted-foreground"
+        x="180"
+        y="16"
+        fontSize="11"
+        fontWeight="500"
+      >
+        {"TREE VIEW"}
+      </text>
+      <line
+        className="stroke-border"
+        x1="180"
+        y1="45"
+        x2="100"
+        y2="100"
+        strokeWidth="2"
+      />
+      <line
+        className="stroke-border"
+        x1="180"
+        y1="45"
+        x2="260"
+        y2="100"
+        strokeWidth="2"
+      />
+      <line
+        className="stroke-border"
+        x1="100"
+        y1="130"
+        x2="60"
+        y2="185"
+        strokeWidth="2"
+      />
+      <line
+        className="stroke-border"
+        x1="100"
+        y1="130"
+        x2="140"
+        y2="185"
+        strokeWidth="2"
+      />
+      <line
+        className="stroke-border"
+        x1="260"
+        y1="130"
+        x2="220"
+        y2="185"
+        strokeWidth="2"
+      />
+      <line
+        className="stroke-border"
+        x1="260"
+        y1="130"
+        x2="300"
+        y2="185"
+        strokeWidth="2"
+      />
+      <line
+        className="stroke-border"
+        x1="60"
+        y1="215"
+        x2="40"
+        y2="260"
+        strokeWidth="2"
+      />
+      <circle
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        cx="180"
+        cy="40"
+        r="18"
+        strokeWidth="2"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="180"
+        y="45"
+        fontWeight="600"
+      >
+        {"1"}
+      </text>
+      <text className="fill-muted-foreground" x="180" y="68" fontSize="9">
+        {"i=0"}
+      </text>
+      <circle
+        className="fill-card stroke-foreground"
+        cx="100"
+        cy="115"
+        r="18"
+        strokeWidth="1.5"
+      />
+      <text x="100" y="120">
+        {"3"}
+      </text>
+      <text className="fill-muted-foreground" x="100" y="143" fontSize="9">
+        {"i=1"}
+      </text>
+      <circle
+        className="fill-card stroke-foreground"
+        cx="260"
+        cy="115"
+        r="18"
+        strokeWidth="1.5"
+      />
+      <text x="260" y="120">
+        {"5"}
+      </text>
+      <text className="fill-muted-foreground" x="260" y="143" fontSize="9">
+        {"i=2"}
+      </text>
+      <circle
+        className="fill-card stroke-foreground"
+        cx="60"
+        cy="200"
+        r="18"
+        strokeWidth="1.5"
+      />
+      <text x="60" y="205">
+        {"7"}
+      </text>
+      <text className="fill-muted-foreground" x="60" y="228" fontSize="9">
+        {"i=3"}
+      </text>
+      <circle
+        className="fill-card stroke-foreground"
+        cx="140"
+        cy="200"
+        r="18"
+        strokeWidth="1.5"
+      />
+      <text x="140" y="205">
+        {"9"}
+      </text>
+      <text className="fill-muted-foreground" x="140" y="228" fontSize="9">
+        {"i=4"}
+      </text>
+      <circle
+        className="fill-card stroke-foreground"
+        cx="220"
+        cy="200"
+        r="18"
+        strokeWidth="1.5"
+      />
+      <text x="220" y="205">
+        {"8"}
+      </text>
+      <text className="fill-muted-foreground" x="220" y="228" fontSize="9">
+        {"i=5"}
+      </text>
+      <circle
+        className="fill-card stroke-foreground"
+        cx="300"
+        cy="200"
+        r="18"
+        strokeWidth="1.5"
+      />
+      <text x="300" y="205">
+        {"10"}
+      </text>
+      <text className="fill-muted-foreground" x="300" y="228" fontSize="9">
+        {"i=6"}
+      </text>
+      <circle
+        className="fill-card stroke-foreground"
+        cx="40"
+        cy="270"
+        r="16"
+        strokeWidth="1.5"
+      />
+      <text x="40" y="275" fontSize="12">
+        {"12"}
+      </text>
+      <text className="fill-muted-foreground" x="40" y="296" fontSize="9">
+        {"i=7"}
+      </text>
+      <line
+        className="stroke-border"
+        x1="370"
+        y1="20"
+        x2="370"
+        y2="290"
+        strokeWidth="1"
+        strokeDasharray="4"
+      />
+      <text
+        className="font-sans fill-muted-foreground"
+        x="540"
+        y="16"
+        fontSize="11"
+        fontWeight="500"
+      >
+        {"ARRAY VIEW"}
+      </text>
+      <rect
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        x="400"
+        y="30"
+        width="42"
+        height="38"
+        rx="4"
+        strokeWidth="2"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="421"
+        y="55"
+        fontWeight="600"
+      >
+        {"1"}
+      </text>
+      <text className="fill-muted-foreground" x="421" y="82" fontSize="9">
+        {"0"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="446"
+        y="30"
+        width="42"
+        height="38"
+        rx="4"
+        strokeWidth="1.5"
+      />
+      <text x="467" y="55">
+        {"3"}
+      </text>
+      <text className="fill-muted-foreground" x="467" y="82" fontSize="9">
+        {"1"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="492"
+        y="30"
+        width="42"
+        height="38"
+        rx="4"
+        strokeWidth="1.5"
+      />
+      <text x="513" y="55">
+        {"5"}
+      </text>
+      <text className="fill-muted-foreground" x="513" y="82" fontSize="9">
+        {"2"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="538"
+        y="30"
+        width="42"
+        height="38"
+        rx="4"
+        strokeWidth="1.5"
+      />
+      <text x="559" y="55">
+        {"7"}
+      </text>
+      <text className="fill-muted-foreground" x="559" y="82" fontSize="9">
+        {"3"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="584"
+        y="30"
+        width="42"
+        height="38"
+        rx="4"
+        strokeWidth="1.5"
+      />
+      <text x="605" y="55">
+        {"9"}
+      </text>
+      <text className="fill-muted-foreground" x="605" y="82" fontSize="9">
+        {"4"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="630"
+        y="30"
+        width="42"
+        height="38"
+        rx="4"
+        strokeWidth="1.5"
+      />
+      <text x="651" y="55">
+        {"8"}
+      </text>
+      <text className="fill-muted-foreground" x="651" y="82" fontSize="9">
+        {"5"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="400"
+        y="100"
+        width="42"
+        height="38"
+        rx="4"
+        strokeWidth="1.5"
+      />
+      <text x="421" y="125">
+        {"10"}
+      </text>
+      <text className="fill-muted-foreground" x="421" y="152" fontSize="9">
+        {"6"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="446"
+        y="100"
+        width="42"
+        height="38"
+        rx="4"
+        strokeWidth="1.5"
+      />
+      <text x="467" y="125">
+        {"12"}
+      </text>
+      <text className="fill-muted-foreground" x="467" y="152" fontSize="9">
+        {"7"}
+      </text>
+      <text
+        className="font-sans fill-primary"
+        x="540"
+        y="185"
+        fontSize="10"
+        textAnchor="start"
+      >
+        {"parent(i) = ⌊(i−1)/2⌋"}
+      </text>
+      <text
+        className="font-sans fill-primary"
+        x="540"
+        y="205"
+        fontSize="10"
+        textAnchor="start"
+      >
+        {"left(i) = 2i + 1"}
+      </text>
+      <text
+        className="font-sans fill-primary"
+        x="540"
+        y="225"
+        fontSize="10"
+        textAnchor="start"
+      >
+        {"right(i) = 2i + 2"}
+      </text>
+      <text
+        className="font-sans fill-muted-foreground"
+        x="540"
+        y="260"
+        fontSize="10"
+        textAnchor="start"
+      >
+        {"e.g. parent(5) = ⌊4/2⌋ = 2 → value 5"}
+      </text>
+      <text
+        className="font-sans fill-muted-foreground"
+        x="540"
+        y="280"
+        fontSize="10"
+        textAnchor="start"
+      >
+        {"left(1) = 3 → value 7"}
+      </text>
+    </g>
+  </svg>
+</Figure>
+
+## A min-heap in TypeScript
+
+The two core operations are **bubble up**, used after an insert, and **bubble down**, used after an extraction. Everything else builds on them.
+
+```ts
+class MinHeap {
+  private data: number[] = [];
+
+  get size(): number {
+    return this.data.length;
+  }
+
+  peek(): number | undefined {
+    return this.data[0];
+  }
+
+  insert(val: number): void {
+    this.data.push(val);
+    this.bubbleUp(this.data.length - 1);
+  }
+
+  extractMin(): number | undefined {
+    if (this.data.length === 0) return undefined;
+    const min = this.data[0];
+    const last = this.data.pop()!;
+    if (this.data.length > 0) {
+      this.data[0] = last;
+      this.bubbleDown(0);
+    }
+    return min;
+  }
+
+  private bubbleUp(i: number): void {
+    while (i > 0) {
+      const parent = Math.floor((i - 1) / 2);
+      if (this.data[i] >= this.data[parent]) break;
+      [this.data[i], this.data[parent]] = [this.data[parent], this.data[i]];
+      i = parent;
+    }
+  }
+
+  private bubbleDown(i: number): void {
+    const n = this.data.length;
+    while (true) {
+      let smallest = i;
+      const left = 2 * i + 1;
+      const right = 2 * i + 2;
+
+      if (left < n && this.data[left] < this.data[smallest]) smallest = left;
+      if (right < n && this.data[right] < this.data[smallest]) smallest = right;
+      if (smallest === i) break;
+
+      [this.data[i], this.data[smallest]] = [this.data[smallest], this.data[i]];
+      i = smallest;
+    }
+  }
+}
+```
+
+<Callout title="Bubble up and bubble down">
+  **Bubble up** swaps a node with its parent until the heap order holds again.
+  It runs after inserting at the bottom. **Bubble down** swaps a node with its
+  smaller child until order holds. It runs after an extraction moves the last
+  element to the root. Both are O(log n), because a complete tree is about log n
+  levels tall.
+</Callout>
+
+## Max-heap
+
+A max-heap is a min-heap with the comparisons flipped. You could pass in a comparator rather than copy the class, but for clarity here is the minimal change:
+
+```ts
+class MaxHeap {
+  private data: number[] = [];
+
+  insert(val: number): void {
+    this.data.push(val);
+    this.bubbleUp(this.data.length - 1);
+  }
+
+  extractMax(): number | undefined {
+    if (this.data.length === 0) return undefined;
+    const max = this.data[0];
+    const last = this.data.pop()!;
+    if (this.data.length > 0) {
+      this.data[0] = last;
+      this.bubbleDown(0);
+    }
+    return max;
+  }
+
+  private bubbleUp(i: number): void {
+    while (i > 0) {
+      const parent = Math.floor((i - 1) / 2);
+      if (this.data[i] <= this.data[parent]) break; // flipped
+      [this.data[i], this.data[parent]] = [this.data[parent], this.data[i]];
+      i = parent;
+    }
+  }
+
+  private bubbleDown(i: number): void {
+    const n = this.data.length;
+    while (true) {
+      let largest = i;
+      const left = 2 * i + 1;
+      const right = 2 * i + 2;
+
+      if (left < n && this.data[left] > this.data[largest]) largest = left;
+      if (right < n && this.data[right] > this.data[largest]) largest = right;
+      if (largest === i) break;
+
+      [this.data[i], this.data[largest]] = [this.data[largest], this.data[i]];
+      i = largest;
+    }
+  }
+}
+```
+
+<Callout title="Generic heap" tone="warning">
+  In production code, write a single `Heap<T>` class that takes a `comparator: (a: T, b: T) => number`. Pass `(a, b) => a - b` for a min-heap and `(a, b) => b - a` for a max-heap. That avoids the duplication and works for any type.
+</Callout>
+
+## Heap sort
+
+Heap sort has two phases: build a max-heap from the input, then repeatedly swap the maximum to the end of the array. It runs in O(n log n) time even in the worst case and sorts in place with O(1) extra space.
+
+```ts
+function heapSort(arr: number[]): number[] {
+  const n = arr.length;
+
+  function siftDown(i: number, size: number): void {
+    while (true) {
+      let largest = i;
+      const left = 2 * i + 1;
+      const right = 2 * i + 2;
+      if (left < size && arr[left] > arr[largest]) largest = left;
+      if (right < size && arr[right] > arr[largest]) largest = right;
+      if (largest === i) break;
+      [arr[i], arr[largest]] = [arr[largest], arr[i]];
+      i = largest;
+    }
+  }
+
+  // Phase 1: build a max-heap, bottom up
+  for (let i = Math.floor(n / 2) - 1; i >= 0; i--) {
+    siftDown(i, n);
+  }
+
+  // Phase 2: move the max to the end, repeatedly
+  for (let end = n - 1; end > 0; end--) {
+    [arr[0], arr[end]] = [arr[end], arr[0]];
+    siftDown(0, end);
+  }
+
+  return arr;
+}
+
+// heapSort([4, 10, 3, 5, 1])  → [1, 3, 4, 5, 10]
+```
+
+<Callout title="Why build the heap bottom-up?">
+  Running `siftDown` from the last non-leaf node back to the root costs O(n),
+  not O(n log n). The leaves, roughly half the array, need no work, and nodes
+  one level up need at most one swap. This "heapify" step beats inserting n
+  elements one at a time.
+</Callout>
+
+## Top k elements
+
+Finding the k largest elements in an array is a classic heap problem. The trick is to keep a **min-heap of size k**. Add each element, and whenever the heap grows past k, evict its minimum. At the end the heap holds exactly the k largest elements.
+
+```ts
+function topKLargest(nums: number[], k: number): number[] {
+  const heap = new MinHeap();
+
+  for (const num of nums) {
+    heap.insert(num);
+    if (heap.size > k) {
+      heap.extractMin(); // evict the smallest so only the k largest remain
+    }
+  }
+
+  const result: number[] = [];
+  while (heap.size > 0) {
+    result.push(heap.extractMin()!);
+  }
+  return result;
+}
+
+// topKLargest([3, 1, 5, 12, 2, 11], 3)  → [5, 11, 12]
+```
+
+<Callout title="Why a min-heap for the largest?">
+  It sounds backwards, but the min-heap acts as a gatekeeper. Its root is the
+  *smallest of the k largest* seen so far, and any new element has to beat it to
+  get in. Time is O(n log k) and space is O(k).
+</Callout>
+
+## Merge K sorted lists
+
+Given k sorted arrays, merge them into one sorted array. A min-heap holds the current head of each array, so the smallest remaining value is always at the root.
+
+```ts
+interface HeapEntry {
+  val: number;
+  listIdx: number;
+  elemIdx: number;
+}
+
+function mergeKSorted(lists: number[][]): number[] {
+  const result: number[] = [];
+
+  // A small inline min-heap keyed on val
+  const heap: HeapEntry[] = [];
+
+  function push(entry: HeapEntry): void {
+    heap.push(entry);
+    let i = heap.length - 1;
+    while (i > 0) {
+      const p = Math.floor((i - 1) / 2);
+      if (heap[i].val >= heap[p].val) break;
+      [heap[i], heap[p]] = [heap[p], heap[i]];
+      i = p;
+    }
+  }
+
+  function pop(): HeapEntry {
+    const top = heap[0];
+    const last = heap.pop()!;
+    if (heap.length > 0) {
+      heap[0] = last;
+      let i = 0;
+      while (true) {
+        let s = i,
+          l = 2 * i + 1,
+          r = 2 * i + 2;
+        if (l < heap.length && heap[l].val < heap[s].val) s = l;
+        if (r < heap.length && heap[r].val < heap[s].val) s = r;
+        if (s === i) break;
+        [heap[i], heap[s]] = [heap[s], heap[i]];
+        i = s;
+      }
+    }
+    return top;
+  }
+
+  // Seed the heap with the first element of each list
+  for (let i = 0; i < lists.length; i++) {
+    if (lists[i].length > 0) {
+      push({ val: lists[i][0], listIdx: i, elemIdx: 0 });
+    }
+  }
+
+  while (heap.length > 0) {
+    const { val, listIdx, elemIdx } = pop();
+    result.push(val);
+    if (elemIdx + 1 < lists[listIdx].length) {
+      push({ val: lists[listIdx][elemIdx + 1], listIdx, elemIdx: elemIdx + 1 });
+    }
+  }
+
+  return result;
+}
+
+// mergeKSorted([[1,4,7], [2,5,8], [3,6,9]])
+// → [1, 2, 3, 4, 5, 6, 7, 8, 9]
+```
+
+<Callout title="Complexity">
+  With k lists and n elements in total, the heap never holds more than k
+  entries. Each element is pushed and popped once, so the merge takes O(n log k)
+  time and O(k) extra space.
+</Callout>
+
+## Complexity summary
+
+| Operation                | Time       | Notes                                               |
+| ------------------------ | ---------- | --------------------------------------------------- |
+| peek (min or max)        | O(1)       | First slot of the array                             |
+| insert                   | O(log n)   | Append, then bubble up                              |
+| extractMin or extractMax | O(log n)   | Move the last element to the root, then bubble down |
+| heapify (build)          | O(n)       | Sift down from the bottom up                        |
+| heap sort                | O(n log n) | Build, then n extractions                           |
+| top-k                    | O(n log k) | Heap of size k                                      |
+| merge k sorted           | O(n log k) | n total elements, heap of size k                    |
+| Space                    | O(n)       | Array-backed, no pointers                           |
+
+## Try it: min-heap operations
+
+Insert numbers and extract the minimum, and watch values bubble up and sift down through the tree.
+
+<Widget widgetKey="dsa:heap" />

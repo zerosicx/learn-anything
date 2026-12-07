@@ -1,28 +1,505 @@
 ---
-description: "Walk an array from both ends to turn an O(n²) brute-force search into a single O(n) pass."
+description: "Converging and diverging pointer techniques that turn an O(n²) brute force into a single O(n) pass."
 ---
 
-## The idea
+## The two pointer technique
 
-Two pointers walk an array from different positions, usually one from each end,
-and move towards each other based on what they see. On sorted input this turns
-many O(n²) brute-force searches into a single O(n) pass.
+The two-pointer technique moves two indices through an array at the same time, which removes the need for nested loops. You will mostly use it on **sorted arrays**, or on sequences where the relative position of elements matters.
+
+The core idea: instead of checking every possible pair, which is O(n²), use the sorted order to skip large parts of the search space. If the current sum is too small, move the left pointer right to increase it. If it is too large, move the right pointer left to decrease it.
+
+<Callout title="When to reach for two pointers">
+  Think of two pointers when you see a sorted array, a problem about pairs or
+  triplets, a palindrome check, a merge of sorted arrays, or any problem where
+  brute force would run nested loops over the same array.
+</Callout>
+
+## Converging pointers
+
+This is the most common variant. Start one pointer at the beginning and one at the end, then move them towards each other until they meet. At each step, the problem's constraints decide which pointer moves.
+
+<Figure>
+  <svg
+    className="mx-auto h-auto max-w-full fill-foreground"
+    viewBox="0 0 600 140"
+    width="600"
+    role="img"
+    aria-label="A sorted array from 1 to 18 with L on the first cell and R on the last. If the sum is too small L moves right; if it is too large R moves left"
+  >
+    <g className="font-mono" fontSize="14" textAnchor="middle">
+      <rect
+        className="fill-primary/10 stroke-primary"
+        x="30"
+        y="40"
+        width="50"
+        height="50"
+        rx="6"
+        strokeWidth="2"
+      />
+      <text className="fill-primary" x="55" y="71" fontWeight="500">
+        {"1"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="90"
+        y="40"
+        width="50"
+        height="50"
+        rx="6"
+        strokeWidth="1.5"
+      />
+      <text className="fill-foreground" x="115" y="71">
+        {"3"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="150"
+        y="40"
+        width="50"
+        height="50"
+        rx="6"
+        strokeWidth="1.5"
+      />
+      <text className="fill-foreground" x="175" y="71">
+        {"5"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="210"
+        y="40"
+        width="50"
+        height="50"
+        rx="6"
+        strokeWidth="1.5"
+      />
+      <text className="fill-foreground" x="235" y="71">
+        {"7"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="270"
+        y="40"
+        width="50"
+        height="50"
+        rx="6"
+        strokeWidth="1.5"
+      />
+      <text className="fill-foreground" x="295" y="71">
+        {"9"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="330"
+        y="40"
+        width="50"
+        height="50"
+        rx="6"
+        strokeWidth="1.5"
+      />
+      <text className="fill-foreground" x="355" y="71">
+        {"11"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="390"
+        y="40"
+        width="50"
+        height="50"
+        rx="6"
+        strokeWidth="1.5"
+      />
+      <text className="fill-foreground" x="415" y="71">
+        {"14"}
+      </text>
+      <rect
+        className="fill-amber-500/15 stroke-amber-500"
+        x="450"
+        y="40"
+        width="50"
+        height="50"
+        rx="6"
+        strokeWidth="2"
+      />
+      <text
+        className="fill-amber-700 dark:fill-amber-300"
+        x="475"
+        y="71"
+        fontWeight="500"
+      >
+        {"18"}
+      </text>
+      <polygon className="fill-primary" points="55,30 48,18 62,18" />
+      <text
+        className="fill-primary font-sans"
+        x="55"
+        y="12"
+        fontSize="11"
+        fontWeight="500"
+      >
+        {"L"}
+      </text>
+      <polygon className="fill-amber-500" points="475,30 468,18 482,18" />
+      <text
+        className="fill-amber-700 dark:fill-amber-300 font-sans"
+        x="475"
+        y="12"
+        fontSize="11"
+        fontWeight="500"
+      >
+        {"R"}
+      </text>
+      <line
+        className="stroke-primary"
+        x1="80"
+        y1="110"
+        x2="250"
+        y2="110"
+        strokeWidth="1.5"
+        markerEnd="url(#c02-1-arrowR)"
+      />
+      <text className="fill-primary font-sans" x="165" y="130" fontSize="10">
+        {"sum too small → move L right"}
+      </text>
+      <line
+        className="stroke-amber-500"
+        x1="430"
+        y1="110"
+        x2="310"
+        y2="110"
+        strokeWidth="1.5"
+        markerEnd="url(#c02-1-arrowL)"
+      />
+      <text
+        className="fill-amber-700 dark:fill-amber-300 font-sans"
+        x="370"
+        y="130"
+        fontSize="10"
+      >
+        {"sum too large → move R left"}
+      </text>
+    </g>
+    <defs>
+      <marker
+        id="c02-1-arrowR"
+        markerWidth="8"
+        markerHeight="6"
+        refX="8"
+        refY="3"
+        orient="auto"
+      >
+        <polygon className="fill-primary" points="0 0, 8 3, 0 6" />
+      </marker>
+      <marker
+        id="c02-1-arrowL"
+        markerWidth="8"
+        markerHeight="6"
+        refX="8"
+        refY="3"
+        orient="auto"
+      >
+        <polygon className="fill-amber-500" points="0 0, 8 3, 0 6" />
+      </marker>
+    </defs>
+  </svg>
+</Figure>
+
+## Two Sum II (sorted input)
+
+Given a sorted array and a target, find two numbers that add up to the target and return their positions **1-indexed**. Because the array is sorted you do not need a hash map, and two pointers give you O(1) space.
 
 ```ts
-function hasPairWithSum(sorted: number[], target: number): boolean {
+function twoSumSorted(nums: number[], target: number): [number, number] {
   let left = 0;
-  let right = sorted.length - 1;
+  let right = nums.length - 1;
+
   while (left < right) {
-    const sum = sorted[left] + sorted[right];
-    if (sum === target) return true;
-    if (sum < target) left++;
-    else right--;
+    const sum = nums[left] + nums[right];
+
+    if (sum === target) {
+      return [left + 1, right + 1]; // 1-indexed result
+    }
+
+    if (sum < target) {
+      left++; // Need a larger sum, so move the left pointer right
+    } else {
+      right--; // Need a smaller sum, so move the right pointer left
+    }
   }
+
+  throw new Error("No solution found");
+}
+```
+
+<Callout title="Why this works">
+  Because the array is sorted, `nums[left]` is the smallest remaining candidate
+  and `nums[right]` is the largest. If their sum is too small, the only way to
+  grow it is a larger left value. If it is too large, the only way to shrink it
+  is a smaller right value. Each move rules out a whole row of pairs, so no
+  valid pair is ever skipped.
+</Callout>
+
+## Three Sum
+
+Find every unique triplet that sums to zero. Sort the array, then for each element run a two-pointer search over the elements after it. Skip duplicates so the same triplet is never reported twice.
+
+```ts
+function threeSum(nums: number[]): number[][] {
+  const result: number[][] = [];
+  nums.sort((a, b) => a - b);
+
+  for (let i = 0; i < nums.length - 2; i++) {
+    // Skip duplicates for the first element
+    if (i > 0 && nums[i] === nums[i - 1]) continue;
+
+    // Early exit: once nums[i] > 0, every later sum is positive too
+    if (nums[i] > 0) break;
+
+    let left = i + 1;
+    let right = nums.length - 1;
+
+    while (left < right) {
+      const sum = nums[i] + nums[left] + nums[right];
+
+      if (sum === 0) {
+        result.push([nums[i], nums[left], nums[right]]);
+
+        // Skip duplicates for both pointers
+        while (left < right && nums[left] === nums[left + 1]) left++;
+        while (left < right && nums[right] === nums[right - 1]) right--;
+
+        left++;
+        right--;
+      } else if (sum < 0) {
+        left++;
+      } else {
+        right--;
+      }
+    }
+  }
+
+  return result;
+}
+
+// threeSum([-1, 0, 1, 2, -1, -4])
+// → [[-1, -1, 2], [-1, 0, 1]]
+```
+
+<Callout title="Duplicate handling matters" tone="warning">
+  Without the duplicate skipping, `[-1, -1, 0, 1]` would produce `[-1, 0, 1]`
+  twice. Skip equal neighbours both in the outer loop and after you find a valid
+  triplet.
+</Callout>
+
+## Container With Most Water
+
+Given an array of heights, find the two lines that, together with the x-axis, hold the most water. The area between the lines at indices `i` and `j` is `min(height[i], height[j]) × (j − i)`.
+
+Start with the widest container, with a pointer at each end. Then always move the shorter line inwards. The shorter line caps the water level, so moving the taller one can only shrink the width without ever raising that cap.
+
+<Figure>
+  <svg
+    className="mx-auto h-auto max-w-full fill-foreground"
+    viewBox="0 0 500 180"
+    width="500"
+    role="img"
+    aria-label="Bars of different heights with L and R on the outer lines; the shaded area is min(h[L], h[R]) times (R minus L)"
+  >
+    <g className="font-sans" fontSize="11">
+      <rect
+        className="fill-emerald-500/50 stroke-emerald-600 dark:stroke-emerald-400"
+        x="40"
+        y="100"
+        width="20"
+        height="30"
+        rx="2"
+      />
+      <rect
+        className="fill-primary stroke-primary"
+        x="80"
+        y="50"
+        width="20"
+        height="80"
+        rx="2"
+      />
+      <rect
+        className="fill-emerald-500/50 stroke-emerald-600 dark:stroke-emerald-400"
+        x="120"
+        y="80"
+        width="20"
+        height="50"
+        rx="2"
+      />
+      <rect
+        className="fill-emerald-500/50 stroke-emerald-600 dark:stroke-emerald-400"
+        x="160"
+        y="110"
+        width="20"
+        height="20"
+        rx="2"
+      />
+      <rect
+        className="fill-emerald-500/50 stroke-emerald-600 dark:stroke-emerald-400"
+        x="200"
+        y="70"
+        width="20"
+        height="60"
+        rx="2"
+      />
+      <rect
+        className="fill-emerald-500/50 stroke-emerald-600 dark:stroke-emerald-400"
+        x="240"
+        y="30"
+        width="20"
+        height="100"
+        rx="2"
+      />
+      <rect
+        className="fill-emerald-500/50 stroke-emerald-600 dark:stroke-emerald-400"
+        x="280"
+        y="90"
+        width="20"
+        height="40"
+        rx="2"
+      />
+      <rect
+        className="fill-emerald-500/50 stroke-emerald-600 dark:stroke-emerald-400"
+        x="320"
+        y="10"
+        width="20"
+        height="120"
+        rx="2"
+      />
+      <rect
+        className="fill-amber-500 stroke-amber-500"
+        x="360"
+        y="60"
+        width="20"
+        height="70"
+        rx="2"
+      />
+      <rect
+        x="80"
+        y="60"
+        width="300"
+        height="70"
+        className="fill-emerald-500/15"
+        stroke="none"
+      />
+      <line
+        className="stroke-emerald-600 dark:stroke-emerald-400"
+        x1="80"
+        y1="60"
+        x2="380"
+        y2="60"
+        strokeWidth="1"
+        strokeDasharray="4,3"
+      />
+      <text
+        className="fill-primary"
+        x="90"
+        y="155"
+        textAnchor="middle"
+        fontWeight="500"
+        fontSize="12"
+      >
+        {"L"}
+      </text>
+      <text
+        className="fill-amber-500"
+        x="370"
+        y="155"
+        textAnchor="middle"
+        fontWeight="500"
+        fontSize="12"
+      >
+        {"R"}
+      </text>
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="230"
+        y="100"
+        textAnchor="middle"
+        fontSize="12"
+        fontWeight="500"
+      >
+        {"area = min(h[L], h[R]) × (R − L)"}
+      </text>
+      <line
+        className="stroke-foreground"
+        x1="30"
+        y1="130"
+        x2="400"
+        y2="130"
+        strokeWidth="1"
+      />
+    </g>
+  </svg>
+</Figure>
+
+```ts
+function maxArea(height: number[]): number {
+  let left = 0;
+  let right = height.length - 1;
+  let max = 0;
+
+  while (left < right) {
+    const w = right - left;
+    const h = Math.min(height[left], height[right]);
+    max = Math.max(max, w * h);
+
+    // Move the shorter line inward
+    if (height[left] < height[right]) {
+      left++;
+    } else {
+      right--;
+    }
+  }
+
+  return max;
+}
+```
+
+## Fast and slow pointers
+
+In this variation both pointers start at the same place but move at different speeds. The classic use is cycle detection in a linked list (Floyd's algorithm): the slow pointer moves one step at a time and the fast pointer moves two. If there is a cycle, they will eventually meet.
+
+<Callout title="Coming up">
+  Fast and slow pointers get a full treatment in [Chapter 6: Linked
+  Lists](/software-engineering/dsa/06-linked-lists/), where cycle detection and
+  finding the middle of a list come up all the time.
+</Callout>
+
+```ts
+// Preview: detecting a cycle in a linked list
+function hasCycle(head: ListNode | null): boolean {
+  let slow = head;
+  let fast = head;
+
+  while (fast?.next) {
+    slow = slow!.next;
+    fast = fast.next.next;
+    if (slow === fast) return true;
+  }
+
   return false;
 }
 ```
 
-## When to reach for it
+## Complexity summary
 
-Look for sorted arrays, palindromes, or any question that asks you to compare
-elements from both ends without extra memory.
+| Problem                    | Technique                  | Time  | Space  |
+| -------------------------- | -------------------------- | ----- | ------ |
+| Two Sum II (Sorted)        | Converging pointers        | O(n)  | O(1)   |
+| Three Sum                  | Sort + converging pointers | O(n²) | O(1)\* |
+| Container With Most Water  | Converging pointers        | O(n)  | O(1)   |
+| Valid Palindrome           | Converging pointers        | O(n)  | O(1)   |
+| Linked List Cycle          | Fast/slow pointers         | O(n)  | O(1)   |
+| Remove Duplicates (sorted) | Read/write pointers        | O(n)  | O(1)   |
+
+\* Not counting the output or the memory the sort itself uses.
+
+## Try it: two-pointer search
+
+Watch two pointers close in on a pair that sums to the target. Press **Step** to advance, or **Reset** to start again.
+
+<Widget widgetKey="dsa:two-pointers" />

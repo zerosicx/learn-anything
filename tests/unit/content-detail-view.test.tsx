@@ -127,6 +127,31 @@ describe("SeriesHub", () => {
     expect(links[1]).toHaveTextContent("2");
     expect(links[1]).toHaveTextContent("Two Pointers");
   });
+
+  it("shows a chapter's description when the manifest has one", () => {
+    render(
+      <SeriesHub
+        series={{
+          ...series,
+          sections: [
+            {
+              label: "Foundations",
+              chapters: [
+                {
+                  slug: "01-arrays",
+                  title: "Arrays & Hashing",
+                  description: "Dynamic arrays and hash maps.",
+                },
+              ],
+            },
+          ],
+        }}
+      />,
+    );
+    expect(screen.getByRole("link")).toHaveTextContent(
+      "Dynamic arrays and hash maps.",
+    );
+  });
 });
 
 describe("ChapterNav", () => {

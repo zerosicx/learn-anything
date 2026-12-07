@@ -1,0 +1,699 @@
+---
+description: "Halve the search space with every comparison and go from O(n) to O(log n)."
+---
+
+## The binary search algorithm
+
+Binary search looks simple, and mostly is. Given a **sorted** collection, compare the target with the middle element and throw away the half that cannot contain it. If the target is smaller, keep the left half; if it is larger, keep the right half. Every step removes half of the remaining candidates.
+
+That halving is where the O(log n) running time comes from. On an array of a billion elements, binary search needs about 30 comparisons at most. A linear search could need a billion.
+
+<Callout title="Prerequisite">
+  Binary search needs sorted data, or at least data split by some condition into
+  a "no" part followed by a "yes" part. If you will search unsorted data many
+  times, sort it once: a single O(n log n) sort pays for any number of O(log n)
+  lookups.
+</Callout>
+
+## Basic binary search
+
+The standard version keeps a `low` and a `high` boundary, works out `mid`, compares, and shrinks the window.
+
+```ts
+function binarySearch(nums: number[], target: number): number {
+  let low = 0;
+  let high = nums.length - 1;
+
+  while (low <= high) {
+    // Safer than (low + high) / 2 in languages with fixed-size integers
+    const mid = low + Math.floor((high - low) / 2);
+
+    if (nums[mid] === target) {
+      return mid;
+    }
+
+    if (nums[mid] < target) {
+      low = mid + 1; // Target is in the right half
+    } else {
+      high = mid - 1; // Target is in the left half
+    }
+  }
+
+  return -1; // Not found
+}
+```
+
+<Callout title="The off-by-one minefield" tone="warning">
+  Binary search is famous for subtle boundary bugs. Three decisions matter:
+
+- **Loop condition:** `low <= high` searches an inclusive range; `low < high` stops when the range narrows to one candidate.
+- **Boundary update:** with `low <= high`, always move to `mid + 1` or `mid - 1`. Setting a boundary to `mid` in that loop can spin forever. The `low < high` form is the one where `high = mid` is correct, as in Koko below.
+- **Mid calculation:** `low + Math.floor((high - low) / 2)` avoids overflow in languages with fixed-size integers.
+
+</Callout>
+
+## Search space visualisation
+
+Each step halves the search space. Grey cells have been ruled out, amber is the current comparison and green is the target once found.
+
+<Figure>
+  <svg
+    className="mx-auto h-auto max-w-full fill-foreground"
+    viewBox="0 0 650 310"
+    width="650"
+    role="img"
+    aria-label="Three rows of the same nine-element sorted array, showing binary search for 8: mid lands on 16, then 5, then finds 8 at index 2"
+  >
+    <g className="font-mono" fontSize="12" textAnchor="middle">
+      <text
+        className="font-sans fill-muted-foreground"
+        x="15"
+        y="35"
+        fontSize="11"
+        textAnchor="start"
+      >
+        {"Step 1"}
+      </text>
+      <text
+        className="font-sans fill-muted-foreground"
+        x="15"
+        y="105"
+        fontSize="11"
+        textAnchor="start"
+      >
+        {"Step 2"}
+      </text>
+      <text
+        className="font-sans fill-muted-foreground"
+        x="15"
+        y="175"
+        fontSize="11"
+        textAnchor="start"
+      >
+        {"Step 3"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="70"
+        y="20"
+        width="45"
+        height="30"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text x="92" y="40">
+        {"2"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="120"
+        y="20"
+        width="45"
+        height="30"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text x="142" y="40">
+        {"5"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="170"
+        y="20"
+        width="45"
+        height="30"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text x="192" y="40">
+        {"8"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="220"
+        y="20"
+        width="45"
+        height="30"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text x="242" y="40">
+        {"12"}
+      </text>
+      <rect
+        className="fill-amber-500/15 stroke-amber-500"
+        x="270"
+        y="20"
+        width="45"
+        height="30"
+        rx="4"
+        strokeWidth="2"
+      />
+      <text
+        className="fill-amber-700 dark:fill-amber-300"
+        x="292"
+        y="40"
+        fontWeight="700"
+      >
+        {"16"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="320"
+        y="20"
+        width="45"
+        height="30"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text x="342" y="40">
+        {"23"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="370"
+        y="20"
+        width="45"
+        height="30"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text x="392" y="40">
+        {"38"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="420"
+        y="20"
+        width="45"
+        height="30"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text x="442" y="40">
+        {"42"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="470"
+        y="20"
+        width="45"
+        height="30"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text x="492" y="40">
+        {"56"}
+      </text>
+      <text
+        className="font-sans fill-amber-500"
+        x="568"
+        y="35"
+        fontSize="10"
+        textAnchor="start"
+      >
+        {"mid=4"}
+      </text>
+      <text
+        className="font-sans fill-amber-500"
+        x="568"
+        y="48"
+        fontSize="10"
+        textAnchor="start"
+      >
+        {"16 > 8 → go left"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="70"
+        y="90"
+        width="45"
+        height="30"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text x="92" y="110">
+        {"2"}
+      </text>
+      <rect
+        className="fill-amber-500/15 stroke-amber-500"
+        x="120"
+        y="90"
+        width="45"
+        height="30"
+        rx="4"
+        strokeWidth="2"
+      />
+      <text
+        className="fill-amber-700 dark:fill-amber-300"
+        x="142"
+        y="110"
+        fontWeight="700"
+      >
+        {"5"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="170"
+        y="90"
+        width="45"
+        height="30"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text x="192" y="110">
+        {"8"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="220"
+        y="90"
+        width="45"
+        height="30"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text x="242" y="110">
+        {"12"}
+      </text>
+      <rect
+        className="fill-card stroke-muted-foreground"
+        x="270"
+        y="90"
+        width="45"
+        height="30"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text className="fill-muted-foreground" x="292" y="110">
+        {"16"}
+      </text>
+      <rect
+        className="fill-card stroke-muted-foreground"
+        x="320"
+        y="90"
+        width="45"
+        height="30"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text className="fill-muted-foreground" x="342" y="110">
+        {"23"}
+      </text>
+      <rect
+        className="fill-card stroke-muted-foreground"
+        x="370"
+        y="90"
+        width="45"
+        height="30"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text className="fill-muted-foreground" x="392" y="110">
+        {"38"}
+      </text>
+      <rect
+        className="fill-card stroke-muted-foreground"
+        x="420"
+        y="90"
+        width="45"
+        height="30"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text className="fill-muted-foreground" x="442" y="110">
+        {"42"}
+      </text>
+      <rect
+        className="fill-card stroke-muted-foreground"
+        x="470"
+        y="90"
+        width="45"
+        height="30"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text className="fill-muted-foreground" x="492" y="110">
+        {"56"}
+      </text>
+      <text
+        className="font-sans fill-amber-500"
+        x="568"
+        y="105"
+        fontSize="10"
+        textAnchor="start"
+      >
+        {"mid=1"}
+      </text>
+      <text
+        className="font-sans fill-amber-500"
+        x="568"
+        y="118"
+        fontSize="10"
+        textAnchor="start"
+      >
+        {"5 < 8 → go right"}
+      </text>
+      <rect
+        className="fill-card stroke-muted-foreground"
+        x="70"
+        y="160"
+        width="45"
+        height="30"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text className="fill-muted-foreground" x="92" y="180">
+        {"2"}
+      </text>
+      <rect
+        className="fill-card stroke-muted-foreground"
+        x="120"
+        y="160"
+        width="45"
+        height="30"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text className="fill-muted-foreground" x="142" y="180">
+        {"5"}
+      </text>
+      <rect
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        x="170"
+        y="160"
+        width="45"
+        height="30"
+        rx="4"
+        strokeWidth="2"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="192"
+        y="180"
+        fontWeight="700"
+      >
+        {"8"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="220"
+        y="160"
+        width="45"
+        height="30"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text x="242" y="180">
+        {"12"}
+      </text>
+      <rect
+        className="fill-card stroke-muted-foreground"
+        x="270"
+        y="160"
+        width="45"
+        height="30"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text className="fill-muted-foreground" x="292" y="180">
+        {"16"}
+      </text>
+      <rect
+        className="fill-card stroke-muted-foreground"
+        x="320"
+        y="160"
+        width="45"
+        height="30"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text className="fill-muted-foreground" x="342" y="180">
+        {"23"}
+      </text>
+      <rect
+        className="fill-card stroke-muted-foreground"
+        x="370"
+        y="160"
+        width="45"
+        height="30"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text className="fill-muted-foreground" x="392" y="180">
+        {"38"}
+      </text>
+      <rect
+        className="fill-card stroke-muted-foreground"
+        x="420"
+        y="160"
+        width="45"
+        height="30"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text className="fill-muted-foreground" x="442" y="180">
+        {"42"}
+      </text>
+      <rect
+        className="fill-card stroke-muted-foreground"
+        x="470"
+        y="160"
+        width="45"
+        height="30"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text className="fill-muted-foreground" x="492" y="180">
+        {"56"}
+      </text>
+      <text
+        className="font-sans fill-emerald-600 dark:fill-emerald-400"
+        x="568"
+        y="175"
+        fontSize="10"
+        textAnchor="start"
+      >
+        {"mid=2"}
+      </text>
+      <text
+        className="font-sans fill-emerald-600 dark:fill-emerald-400"
+        x="568"
+        y="188"
+        fontSize="10"
+        textAnchor="start"
+      >
+        {"Found at index 2!"}
+      </text>
+      <text className="font-sans fill-foreground" x="300" y="240" fontSize="12">
+        {"9 elements → found in 3 comparisons (log₂9 ≈ 3.2)"}
+      </text>
+      <text
+        className="font-sans fill-muted-foreground"
+        x="300"
+        y="260"
+        fontSize="11"
+      >
+        {"Target: 8. The search narrows left, then right"}
+      </text>
+    </g>
+  </svg>
+</Figure>
+
+## Binary search variations
+
+### Find first occurrence
+
+Standard binary search finds _an_ occurrence, not necessarily the first. To find the **first** (leftmost) one, keep searching left even after a match.
+
+```ts
+function findFirst(nums: number[], target: number): number {
+  let low = 0;
+  let high = nums.length - 1;
+  let result = -1;
+
+  while (low <= high) {
+    const mid = low + Math.floor((high - low) / 2);
+
+    if (nums[mid] === target) {
+      result = mid;
+      high = mid - 1; // Keep searching left for earlier occurrence
+    } else if (nums[mid] < target) {
+      low = mid + 1;
+    } else {
+      high = mid - 1;
+    }
+  }
+
+  return result;
+}
+```
+
+### Find last occurrence
+
+```ts
+function findLast(nums: number[], target: number): number {
+  let low = 0;
+  let high = nums.length - 1;
+  let result = -1;
+
+  while (low <= high) {
+    const mid = low + Math.floor((high - low) / 2);
+
+    if (nums[mid] === target) {
+      result = mid;
+      low = mid + 1; // Keep searching right for later occurrence
+    } else if (nums[mid] < target) {
+      low = mid + 1;
+    } else {
+      high = mid - 1;
+    }
+  }
+
+  return result;
+}
+```
+
+### Search in rotated sorted array
+
+A sorted array that has been rotated, such as `[4,5,6,7,0,1,2]`, is made of two sorted runs. At each step, work out which half is sorted and whether the target falls inside it. This version assumes the values are distinct.
+
+```ts
+function searchRotated(nums: number[], target: number): number {
+  let low = 0;
+  let high = nums.length - 1;
+
+  while (low <= high) {
+    const mid = low + Math.floor((high - low) / 2);
+
+    if (nums[mid] === target) return mid;
+
+    // Left half is sorted
+    if (nums[low] <= nums[mid]) {
+      if (nums[low] <= target && target < nums[mid]) {
+        high = mid - 1;
+      } else {
+        low = mid + 1;
+      }
+    }
+    // Right half is sorted
+    else {
+      if (nums[mid] < target && target <= nums[high]) {
+        low = mid + 1;
+      } else {
+        high = mid - 1;
+      }
+    }
+  }
+
+  return -1;
+}
+
+// searchRotated([4,5,6,7,0,1,2], 0) → 4
+```
+
+## Search a 2D matrix
+
+You are given an m×n matrix where each row is sorted and each row starts with a value greater than the last value of the row before it. Search it for a target. The key idea is to treat the matrix as one long sorted array.
+
+```ts
+function searchMatrix(matrix: number[][], target: number): boolean {
+  const m = matrix.length;
+  const n = matrix[0].length;
+  let low = 0;
+  let high = m * n - 1;
+
+  while (low <= high) {
+    const mid = low + Math.floor((high - low) / 2);
+
+    // Convert 1D index to 2D coordinates
+    const row = Math.floor(mid / n);
+    const col = mid % n;
+    const value = matrix[row][col];
+
+    if (value === target) return true;
+
+    if (value < target) {
+      low = mid + 1;
+    } else {
+      high = mid - 1;
+    }
+  }
+
+  return false;
+}
+
+// searchMatrix([[1,3,5],[10,11,13],[23,30,34]], 13) → true
+// Virtual 1D: [1,3,5,10,11,13,23,30,34]
+// Index 5 → row=5/3=1, col=5%3=2 → matrix[1][2] = 13 ✓
+```
+
+<Callout title="Mapping between 1D and 2D">
+  For a matrix with `n` columns, a virtual index `i` maps to `row = Math.floor(i
+  / n)` and `col = i % n`. This trick appears in many matrix problems.
+</Callout>
+
+## Binary search on answer
+
+A less obvious but very useful trick is to binary search the **answer** instead of an array. If a problem asks for the smallest or largest X such that condition(X) holds, and the condition flips only once as X grows, you can binary search X.
+
+### Koko eating bananas
+
+Koko has piles of bananas and h hours to eat them all. She picks a speed k in bananas per hour and eats one pile at a time, taking `ceil(pile / k)` hours per pile. Find the smallest k that lets her finish within h hours.
+
+```ts
+function minEatingSpeed(piles: number[], h: number): number {
+  // The answer is somewhere between 1 and max(piles)
+  let low = 1;
+  let high = Math.max(...piles);
+
+  while (low < high) {
+    const mid = low + Math.floor((high - low) / 2);
+
+    if (canFinish(piles, mid, h)) {
+      high = mid; // mid is fast enough, so try slower
+    } else {
+      low = mid + 1; // mid is too slow, so go faster
+    }
+  }
+
+  return low;
+}
+
+function canFinish(piles: number[], speed: number, hours: number): boolean {
+  let total = 0;
+  for (const pile of piles) {
+    total += Math.ceil(pile / speed);
+  }
+  return total <= hours;
+}
+
+// minEatingSpeed([3, 6, 7, 11], 8) → 4
+// At speed 4: ceil(3/4)+ceil(6/4)+ceil(7/4)+ceil(11/4)
+//           = 1 + 2 + 2 + 3 = 8 hours ✓
+```
+
+<Callout title="How to spot a binary search on the answer">
+  Look for problems that ask for a minimum or maximum value where you can write
+  a `canAchieve(x)` that returns true or false. If `canAchieve` flips from false
+  to true (or the other way) at one threshold, binary search will find that
+  threshold.
+</Callout>
+
+## Complexity summary
+
+| Problem                    | Time        | Space |
+| -------------------------- | ----------- | ----- |
+| Basic Binary Search        | O(log n)    | O(1)  |
+| Find First/Last Occurrence | O(log n)    | O(1)  |
+| Search Rotated Array       | O(log n)    | O(1)  |
+| Search 2D Matrix           | O(log(m·n)) | O(1)  |
+| Koko Eating Bananas        | O(n log m)  | O(1)  |
+
+For Koko, n is the number of piles and m is the largest pile.
+
+## Try it: binary search
+
+Enter a target and step through the search. The labels show where `low`, `mid` and `high` sit, cells that have been ruled out fade, and the target fills in once it is found.
+
+<Widget widgetKey="dsa:binary-search" />

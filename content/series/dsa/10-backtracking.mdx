@@ -1,0 +1,750 @@
+---
+description: "Explore every possibility by choosing, exploring and un-choosing, the recursive core of combinatorial search."
+---
+
+## What is backtracking?
+
+Backtracking is brute force with manners. Rather than generating every possible solution and filtering afterwards, you build candidates one step at a time and **abandon a path as soon as it breaks a constraint**. This pruning can cut exponential work down dramatically.
+
+At each decision point the pattern has three steps:
+
+1. **Choose:** add an element to the partial solution.
+2. **Explore:** recurse to make the next decision.
+3. **Un-choose:** remove the element again (the actual backtrack) and try the next option.
+
+Think of it as walking a **decision tree**. Each internal node is a choice and each leaf is a complete candidate. Backtracking is a depth-first walk of that tree that skips whole subtrees once they cannot lead to a valid answer.
+
+<Callout title="When to use backtracking">
+  Look for problems that ask you to "generate all", "find all", "count the ways"
+  or "is it possible to", where the search space is a tree of choices. Classic
+  examples are subsets, permutations, combinations and constraint puzzles such
+  as N-Queens and Sudoku.
+</Callout>
+
+## The backtracking template
+
+Nearly every backtracking problem follows this skeleton. It is worth memorising, because problems differ only in what counts as a choice and what counts as a constraint.
+
+```ts
+function backtrack<T>(
+  candidates: T[],
+  path: T[],
+  results: T[][],
+  start: number
+): void {
+  if (/* goal condition */) {
+    results.push([...path]); // copy, because path keeps changing
+    return;
+  }
+
+  for (let i = start; i < candidates.length; i++) {
+    // Choose
+    path.push(candidates[i]);
+
+    // Explore
+    backtrack(candidates, path, results, i + 1);
+
+    // Un-choose (backtrack)
+    path.pop();
+  }
+}
+```
+
+<Callout title="Always copy the path">
+  Push `[...path]` or `path.slice()` when you collect a result. The `path` array
+  keeps changing during the recursion, so if you push it directly, every entry
+  in `results` points at the same array, which ends up empty.
+</Callout>
+
+## Decision tree: subsets of [1, 2, 3]
+
+At each level we decide whether to **include** or **exclude** one element. The leaves are all 2³ = 8 possible subsets.
+
+<Figure>
+  <svg
+    className="mx-auto h-auto max-w-full fill-foreground"
+    viewBox="0 0 700 340"
+    width="700"
+    role="img"
+    aria-label="A decision tree for the subsets of 1, 2 and 3: each level includes or excludes one element, ending in eight leaves from the full set down to the empty set"
+  >
+    <g className="font-sans" fontSize="11" textAnchor="middle">
+      <text
+        className="fill-muted-foreground"
+        x="15"
+        y="35"
+        fontSize="9"
+        textAnchor="start"
+      >
+        {"1?"}
+      </text>
+      <text
+        className="fill-muted-foreground"
+        x="15"
+        y="115"
+        fontSize="9"
+        textAnchor="start"
+      >
+        {"2?"}
+      </text>
+      <text
+        className="fill-muted-foreground"
+        x="15"
+        y="205"
+        fontSize="9"
+        textAnchor="start"
+      >
+        {"3?"}
+      </text>
+      <line
+        className="stroke-emerald-600 dark:stroke-emerald-400"
+        x1="350"
+        y1="35"
+        x2="180"
+        y2="95"
+        strokeWidth="2"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="250"
+        y="58"
+        fontSize="10"
+        fontWeight="500"
+      >
+        {"include 1"}
+      </text>
+      <line
+        className="stroke-primary"
+        x1="350"
+        y1="35"
+        x2="520"
+        y2="95"
+        strokeWidth="2"
+        strokeDasharray="4"
+      />
+      <text
+        className="fill-primary"
+        x="450"
+        y="58"
+        fontSize="10"
+        fontWeight="500"
+      >
+        {"exclude 1"}
+      </text>
+      <line
+        className="stroke-emerald-600 dark:stroke-emerald-400"
+        x1="180"
+        y1="115"
+        x2="100"
+        y2="185"
+        strokeWidth="1.5"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="130"
+        y="148"
+        fontSize="9"
+      >
+        {"+2"}
+      </text>
+      <line
+        className="stroke-primary"
+        x1="180"
+        y1="115"
+        x2="260"
+        y2="185"
+        strokeWidth="1.5"
+        strokeDasharray="4"
+      />
+      <text className="fill-primary" x="230" y="148" fontSize="9">
+        {"−2"}
+      </text>
+      <line
+        className="stroke-emerald-600 dark:stroke-emerald-400"
+        x1="520"
+        y1="115"
+        x2="440"
+        y2="185"
+        strokeWidth="1.5"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="470"
+        y="148"
+        fontSize="9"
+      >
+        {"+2"}
+      </text>
+      <line
+        className="stroke-primary"
+        x1="520"
+        y1="115"
+        x2="600"
+        y2="185"
+        strokeWidth="1.5"
+        strokeDasharray="4"
+      />
+      <text className="fill-primary" x="570" y="148" fontSize="9">
+        {"−2"}
+      </text>
+      <line
+        className="stroke-emerald-600 dark:stroke-emerald-400"
+        x1="100"
+        y1="205"
+        x2="65"
+        y2="270"
+        strokeWidth="1"
+      />
+      <line
+        className="stroke-primary"
+        x1="100"
+        y1="205"
+        x2="135"
+        y2="270"
+        strokeWidth="1"
+        strokeDasharray="3"
+      />
+      <line
+        className="stroke-emerald-600 dark:stroke-emerald-400"
+        x1="260"
+        y1="205"
+        x2="225"
+        y2="270"
+        strokeWidth="1"
+      />
+      <line
+        className="stroke-primary"
+        x1="260"
+        y1="205"
+        x2="295"
+        y2="270"
+        strokeWidth="1"
+        strokeDasharray="3"
+      />
+      <line
+        className="stroke-emerald-600 dark:stroke-emerald-400"
+        x1="440"
+        y1="205"
+        x2="405"
+        y2="270"
+        strokeWidth="1"
+      />
+      <line
+        className="stroke-primary"
+        x1="440"
+        y1="205"
+        x2="475"
+        y2="270"
+        strokeWidth="1"
+        strokeDasharray="3"
+      />
+      <line
+        className="stroke-emerald-600 dark:stroke-emerald-400"
+        x1="600"
+        y1="205"
+        x2="565"
+        y2="270"
+        strokeWidth="1"
+      />
+      <line
+        className="stroke-primary"
+        x1="600"
+        y1="205"
+        x2="635"
+        y2="270"
+        strokeWidth="1"
+        strokeDasharray="3"
+      />
+      <circle className="fill-foreground" cx="350" cy="30" r="16" />
+      <text className="fill-card" x="350" y="35" fontSize="10">
+        {"{ }"}
+      </text>
+      <rect
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        x="148"
+        y="93"
+        width="64"
+        height="24"
+        rx="6"
+        strokeWidth="1.5"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="180"
+        y="110"
+        fontWeight="500"
+      >
+        {"{1}"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="488"
+        y="93"
+        width="64"
+        height="24"
+        rx="6"
+        strokeWidth="1"
+      />
+      <text x="520" y="110">
+        {"{ }"}
+      </text>
+      <rect
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        x="63"
+        y="183"
+        width="74"
+        height="24"
+        rx="6"
+        strokeWidth="1.5"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="100"
+        y="200"
+        fontWeight="500"
+      >
+        {"{1,2}"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="228"
+        y="183"
+        width="64"
+        height="24"
+        rx="6"
+        strokeWidth="1"
+      />
+      <text x="260" y="200">
+        {"{1}"}
+      </text>
+      <rect
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        x="408"
+        y="183"
+        width="64"
+        height="24"
+        rx="6"
+        strokeWidth="1.5"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="440"
+        y="200"
+        fontWeight="500"
+      >
+        {"{2}"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="568"
+        y="183"
+        width="64"
+        height="24"
+        rx="6"
+        strokeWidth="1"
+      />
+      <text x="600" y="200">
+        {"{ }"}
+      </text>
+      <rect
+        className="fill-primary"
+        x="28"
+        y="270"
+        width="76"
+        height="22"
+        rx="5"
+      />
+      <text className="fill-card" x="66" y="285" fontSize="10" fontWeight="500">
+        {"{1,2,3}"}
+      </text>
+      <rect
+        className="fill-primary"
+        x="102"
+        y="270"
+        width="68"
+        height="22"
+        rx="5"
+      />
+      <text
+        className="fill-card"
+        x="136"
+        y="285"
+        fontSize="10"
+        fontWeight="500"
+      >
+        {"{1,2}"}
+      </text>
+      <rect
+        className="fill-primary"
+        x="192"
+        y="270"
+        width="68"
+        height="22"
+        rx="5"
+      />
+      <text
+        className="fill-card"
+        x="226"
+        y="285"
+        fontSize="10"
+        fontWeight="500"
+      >
+        {"{1,3}"}
+      </text>
+      <rect
+        className="fill-primary"
+        x="262"
+        y="270"
+        width="68"
+        height="22"
+        rx="5"
+      />
+      <text
+        className="fill-card"
+        x="296"
+        y="285"
+        fontSize="10"
+        fontWeight="500"
+      >
+        {"{1}"}
+      </text>
+      <rect
+        className="fill-primary"
+        x="372"
+        y="270"
+        width="68"
+        height="22"
+        rx="5"
+      />
+      <text
+        className="fill-card"
+        x="406"
+        y="285"
+        fontSize="10"
+        fontWeight="500"
+      >
+        {"{2,3}"}
+      </text>
+      <rect
+        className="fill-primary"
+        x="442"
+        y="270"
+        width="68"
+        height="22"
+        rx="5"
+      />
+      <text
+        className="fill-card"
+        x="476"
+        y="285"
+        fontSize="10"
+        fontWeight="500"
+      >
+        {"{2}"}
+      </text>
+      <rect
+        className="fill-primary"
+        x="532"
+        y="270"
+        width="68"
+        height="22"
+        rx="5"
+      />
+      <text
+        className="fill-card"
+        x="566"
+        y="285"
+        fontSize="10"
+        fontWeight="500"
+      >
+        {"{3}"}
+      </text>
+      <rect
+        className="fill-primary"
+        x="604"
+        y="270"
+        width="62"
+        height="22"
+        rx="5"
+      />
+      <text
+        className="fill-card"
+        x="635"
+        y="285"
+        fontSize="10"
+        fontWeight="500"
+      >
+        {"{ }"}
+      </text>
+      <line
+        className="stroke-emerald-600 dark:stroke-emerald-400"
+        x1="30"
+        y1="325"
+        x2="55"
+        y2="325"
+        strokeWidth="2"
+      />
+      <text
+        className="fill-muted-foreground"
+        x="62"
+        y="329"
+        fontSize="9"
+        textAnchor="start"
+      >
+        {"include"}
+      </text>
+      <line
+        className="stroke-primary"
+        x1="120"
+        y1="325"
+        x2="145"
+        y2="325"
+        strokeWidth="2"
+        strokeDasharray="4"
+      />
+      <text
+        className="fill-muted-foreground"
+        x="152"
+        y="329"
+        fontSize="9"
+        textAnchor="start"
+      >
+        {"exclude"}
+      </text>
+    </g>
+  </svg>
+</Figure>
+
+## Subsets
+
+Generate every subset (the power set) of an array. The tree above makes one include-or-skip decision per element. The code below reaches the same 8 subsets a slightly different way: it loops over the elements that may come next, and every node of its recursion is itself a subset.
+
+```ts
+function subsets(nums: number[]): number[][] {
+  const result: number[][] = [];
+
+  function backtrack(start: number, path: number[]): void {
+    result.push([...path]); // every node is a valid subset
+
+    for (let i = start; i < nums.length; i++) {
+      path.push(nums[i]); // choose
+      backtrack(i + 1, path); // explore
+      path.pop(); // un-choose
+    }
+  }
+
+  backtrack(0, []);
+  return result;
+}
+
+// subsets([1, 2, 3])
+// → [[], [1], [1,2], [1,2,3], [1,3], [2], [2,3], [3]]
+```
+
+**Walking through [1, 2, 3]:**
+
+1. Start with `[]` and collect it.
+2. Choose 1, so the path is `[1]`; collect. Choose 2 for `[1,2]`; collect. Choose 3 for `[1,2,3]`; collect. Back up to `[1,2]`, then to `[1]`.
+3. Choose 3 for `[1,3]`; collect. Back up to `[1]`, then to `[]`.
+4. Choose 2 for `[2]`; collect. Choose 3 for `[2,3]`; collect. Back up twice.
+5. Choose 3 for `[3]`; collect. Done.
+
+<Callout title="Time: O(n · 2ⁿ)">
+  There are 2ⁿ subsets and copying each one takes up to O(n). **Space is O(n)**
+  for the recursion depth, not counting the output.
+</Callout>
+
+## Permutations
+
+Generate every ordering of the elements. Two things change from subsets: we only collect once the path is as long as the input, and at each step we may pick any unused element, not just those after `start`.
+
+```ts
+function permutations(nums: number[]): number[][] {
+  const result: number[][] = [];
+  const used = new Array<boolean>(nums.length).fill(false);
+
+  function backtrack(path: number[]): void {
+    if (path.length === nums.length) {
+      result.push([...path]);
+      return;
+    }
+
+    for (let i = 0; i < nums.length; i++) {
+      if (used[i]) continue;
+
+      used[i] = true;
+      path.push(nums[i]);
+
+      backtrack(path);
+
+      path.pop();
+      used[i] = false;
+    }
+  }
+
+  backtrack([]);
+  return result;
+}
+
+// permutations([1, 2, 3])
+// → [[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]
+```
+
+<Callout title="Subsets or permutations?" tone="warning">
+  **Subsets** use `start` so they never pick an earlier element; order does not
+  matter, so these are combinations. **Permutations** loop from 0 every time and
+  skip `used` elements, because order matters. Mixing the two up is one of the
+  most common backtracking bugs in interviews.
+</Callout>
+
+## Combination sum
+
+Find every combination of `candidates` that sums to `target`, where each candidate may be used **any number of times**. The trick is to recurse with `i` rather than `i + 1`, so the same candidate can be picked again.
+
+```ts
+function combinationSum(candidates: number[], target: number): number[][] {
+  const result: number[][] = [];
+
+  function backtrack(start: number, path: number[], remaining: number): void {
+    if (remaining === 0) {
+      result.push([...path]);
+      return;
+    }
+
+    for (let i = start; i < candidates.length; i++) {
+      if (candidates[i] > remaining) break; // sorted, so every later one is too big
+
+      path.push(candidates[i]);
+      backtrack(i, path, remaining - candidates[i]); // i, not i + 1
+      path.pop();
+    }
+  }
+
+  candidates.sort((a, b) => a - b);
+  backtrack(0, [], target);
+  return result;
+}
+
+// combinationSum([2, 3, 6, 7], 7)
+// → [[2,2,3], [7]]
+```
+
+<Callout title="Sorting enables pruning">
+  Sorting the candidates first is what makes that `break` safe. Once one
+  candidate exceeds the remaining target, every later one is larger still, so
+  the rest of the loop can be skipped rather than checked one by one.
+</Callout>
+
+## N-Queens
+
+Place n queens on an n×n chessboard so that no two attack each other. It is the classic constraint-satisfaction problem for backtracking.
+
+Place one queen per row, trying every column in turn. A placement is valid when no other queen shares its column or either diagonal. Sets track the occupied columns and diagonals.
+
+```ts
+function solveNQueens(n: number): string[][] {
+  const results: string[][] = [];
+  const cols = new Set<number>();
+  const diag1 = new Set<number>(); // row - col
+  const diag2 = new Set<number>(); // row + col
+  const board: number[] = []; // board[row] = col
+
+  function backtrack(row: number): void {
+    if (row === n) {
+      results.push(
+        board.map((col) => ".".repeat(col) + "Q" + ".".repeat(n - col - 1)),
+      );
+      return;
+    }
+
+    for (let col = 0; col < n; col++) {
+      if (cols.has(col) || diag1.has(row - col) || diag2.has(row + col)) {
+        continue;
+      }
+
+      cols.add(col);
+      diag1.add(row - col);
+      diag2.add(row + col);
+      board.push(col);
+
+      backtrack(row + 1);
+
+      board.pop();
+      cols.delete(col);
+      diag1.delete(row - col);
+      diag2.delete(row + col);
+    }
+  }
+
+  backtrack(0);
+  return results;
+}
+
+// solveNQueens(4) → [
+//   [".Q..","...Q","Q...","..Q."],
+//   ["..Q.","Q...","...Q",".Q.."]
+// ]
+```
+
+<Callout title="Diagonal trick">
+  Two cells (r1, c1) and (r2, c2) share a diagonal when `r1 - c1 === r2 - c2`
+  (the down-right diagonal) or `r1 + c1 === r2 + c2` (the up-right diagonal).
+  With sets, each check is O(1).
+</Callout>
+
+## Word search
+
+Given a 2D grid of characters and a word, decide whether the word can be traced through the grid by moving up, down, left or right. Each cell may be used at most once per word.
+
+```ts
+function exist(board: string[][], word: string): boolean {
+  const rows = board.length;
+  const cols = board[0].length;
+
+  function dfs(r: number, c: number, idx: number): boolean {
+    if (idx === word.length) return true;
+    if (r < 0 || r >= rows || c < 0 || c >= cols) return false;
+    if (board[r][c] !== word[idx]) return false;
+
+    const saved = board[r][c];
+    board[r][c] = "#"; // mark visited
+
+    const found =
+      dfs(r + 1, c, idx + 1) ||
+      dfs(r - 1, c, idx + 1) ||
+      dfs(r, c + 1, idx + 1) ||
+      dfs(r, c - 1, idx + 1);
+
+    board[r][c] = saved; // un-choose
+    return found;
+  }
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (dfs(r, c, 0)) return true;
+    }
+  }
+  return false;
+}
+
+// const board = [
+//   ["A","B","C","E"],
+//   ["S","F","C","S"],
+//   ["A","D","E","E"]
+// ];
+// exist(board, "ABCCED") → true
+// exist(board, "SEE")    → true
+// exist(board, "ABCB")   → false
+```
+
+<Callout title="In-place visited marking">
+  Rather than keep a separate `visited` grid, the search briefly overwrites the
+  cell with `"#"` and restores it afterwards. That saves O(rows × cols) extra
+  space and is a common trick in grid backtracking.
+</Callout>
+
+## Try it: subset generation
+
+Watch backtracking generate every subset of [1, 2, 3]. The decision tree grows as each branch is explored, with the current path highlighted.
+
+<Widget widgetKey="dsa:backtracking" />

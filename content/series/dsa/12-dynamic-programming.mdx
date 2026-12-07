@@ -1,0 +1,719 @@
+---
+description: "Break a problem into overlapping subproblems, solve each one once, and build the answer from the ground up."
+---
+
+## What is dynamic programming?
+
+Dynamic programming (DP) is a technique for problems with two properties:
+
+1. **Overlapping subproblems:** the same smaller problems come up again and again. In Fibonacci, fib(3) is needed by both fib(5) and fib(4).
+2. **Optimal substructure:** the best answer to the whole problem can be built from the best answers to its subproblems.
+
+DP avoids repeated work by storing results. There are two ways to do it:
+
+- **Memoisation (top-down):** write the natural recursive solution, then cache its results. You start from the big problem and recurse down.
+- **Tabulation (bottom-up):** fill a table in a loop, from the smallest subproblems up to the answer. There is no recursion, so no risk of overflowing the stack.
+
+<Callout title="DP or greedy?">
+  A greedy algorithm makes the locally best choice at each step and never looks
+  back. DP weighs *every* choice and keeps the globally best. If you can prove a
+  greedy approach works, use it, because it is simpler. DP is for when greedy
+  fails.
+</Callout>
+
+## Fibonacci, the classic example
+
+Fibonacci shows exactly why DP exists. The naive recursive solution recomputes the same values an exponential number of times.
+
+### Naive recursion: O(2ⁿ)
+
+```ts
+function fibNaive(n: number): number {
+  if (n <= 1) return n;
+  return fibNaive(n - 1) + fibNaive(n - 2);
+}
+```
+
+### Memoised (top-down): O(n)
+
+```ts
+function fibMemo(n: number, memo: Map<number, number> = new Map()): number {
+  if (n <= 1) return n;
+  if (memo.has(n)) return memo.get(n)!;
+
+  const result = fibMemo(n - 1, memo) + fibMemo(n - 2, memo);
+  memo.set(n, result);
+  return result;
+}
+```
+
+### Tabulated (bottom-up): O(n) time, O(1) space
+
+```ts
+function fibTab(n: number): number {
+  if (n <= 1) return n;
+  let prev2 = 0,
+    prev1 = 1;
+  for (let i = 2; i <= n; i++) {
+    const curr = prev1 + prev2;
+    prev2 = prev1;
+    prev1 = curr;
+  }
+  return prev1;
+}
+```
+
+### Call tree: naive vs memoised
+
+<Figure>
+  <svg
+    className="mx-auto h-auto max-w-full fill-foreground"
+    viewBox="0 0 700 280"
+    width="700"
+    role="img"
+    aria-label="Two call trees for f(5): the naive tree recomputes f(3) twice and f(2) three times, while the memoised tree computes each value once and reuses cached results"
+  >
+    <g className="font-mono" fontSize="11" textAnchor="middle">
+      <text
+        className="font-sans fill-primary"
+        x="170"
+        y="16"
+        fontSize="11"
+        fontWeight="500"
+      >
+        {"NAIVE: REPEATED CALLS"}
+      </text>
+      <line
+        className="stroke-border"
+        x1="170"
+        y1="40"
+        x2="100"
+        y2="75"
+        strokeWidth="1.5"
+      />
+      <line
+        className="stroke-border"
+        x1="170"
+        y1="40"
+        x2="240"
+        y2="75"
+        strokeWidth="1.5"
+      />
+      <line
+        className="stroke-border"
+        x1="100"
+        y1="100"
+        x2="60"
+        y2="135"
+        strokeWidth="1.5"
+      />
+      <line
+        className="stroke-border"
+        x1="100"
+        y1="100"
+        x2="140"
+        y2="135"
+        strokeWidth="1.5"
+      />
+      <line
+        className="stroke-border"
+        x1="240"
+        y1="100"
+        x2="200"
+        y2="135"
+        strokeWidth="1.5"
+      />
+      <line
+        className="stroke-border"
+        x1="240"
+        y1="100"
+        x2="280"
+        y2="135"
+        strokeWidth="1.5"
+      />
+      <line
+        className="stroke-border"
+        x1="60"
+        y1="160"
+        x2="35"
+        y2="195"
+        strokeWidth="1.5"
+      />
+      <line
+        className="stroke-border"
+        x1="60"
+        y1="160"
+        x2="85"
+        y2="195"
+        strokeWidth="1.5"
+      />
+      <line
+        className="stroke-border"
+        x1="200"
+        y1="160"
+        x2="175"
+        y2="195"
+        strokeWidth="1.5"
+      />
+      <line
+        className="stroke-border"
+        x1="200"
+        y1="160"
+        x2="225"
+        y2="195"
+        strokeWidth="1.5"
+      />
+      <circle
+        className="fill-card stroke-foreground"
+        cx="170"
+        cy="35"
+        r="16"
+        strokeWidth="1.5"
+      />
+      <text x="170" y="39">
+        {"f(5)"}
+      </text>
+      <circle
+        className="fill-card stroke-foreground"
+        cx="100"
+        cy="90"
+        r="16"
+        strokeWidth="1.5"
+      />
+      <text x="100" y="94">
+        {"f(4)"}
+      </text>
+      <circle
+        className="fill-primary/10 stroke-primary"
+        cx="240"
+        cy="90"
+        r="16"
+        strokeWidth="2"
+      />
+      <text className="fill-primary" x="240" y="94">
+        {"f(3)"}
+      </text>
+      <circle
+        className="fill-primary/10 stroke-primary"
+        cx="60"
+        cy="150"
+        r="16"
+        strokeWidth="2"
+      />
+      <text className="fill-primary" x="60" y="154">
+        {"f(3)"}
+      </text>
+      <circle
+        className="fill-primary/10 stroke-primary"
+        cx="140"
+        cy="150"
+        r="14"
+        strokeWidth="2"
+      />
+      <text className="fill-primary" x="140" y="154" fontSize="10">
+        {"f(2)"}
+      </text>
+      <circle
+        className="fill-primary/10 stroke-primary"
+        cx="200"
+        cy="150"
+        r="14"
+        strokeWidth="2"
+      />
+      <text className="fill-primary" x="200" y="154" fontSize="10">
+        {"f(2)"}
+      </text>
+      <circle
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        cx="280"
+        cy="150"
+        r="14"
+        strokeWidth="1.5"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="280"
+        y="154"
+        fontSize="10"
+      >
+        {"f(1)"}
+      </text>
+      <circle
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        cx="35"
+        cy="205"
+        r="12"
+        strokeWidth="1.5"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="35"
+        y="209"
+        fontSize="9"
+      >
+        {"f(2)"}
+      </text>
+      <circle
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        cx="85"
+        cy="205"
+        r="12"
+        strokeWidth="1.5"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="85"
+        y="209"
+        fontSize="9"
+      >
+        {"f(1)"}
+      </text>
+      <circle
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        cx="175"
+        cy="205"
+        r="12"
+        strokeWidth="1.5"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="175"
+        y="209"
+        fontSize="9"
+      >
+        {"f(1)"}
+      </text>
+      <circle
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        cx="225"
+        cy="205"
+        r="12"
+        strokeWidth="1.5"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="225"
+        y="209"
+        fontSize="9"
+      >
+        {"f(0)"}
+      </text>
+      <text className="font-sans fill-primary" x="170" y="250" fontSize="10">
+        {"f(3) computed twice, f(2) three times!"}
+      </text>
+      <line
+        className="stroke-border"
+        x1="355"
+        y1="10"
+        x2="355"
+        y2="260"
+        strokeWidth="1"
+        strokeDasharray="4"
+      />
+      <text
+        className="font-sans fill-emerald-600 dark:fill-emerald-400"
+        x="530"
+        y="16"
+        fontSize="11"
+        fontWeight="500"
+      >
+        {"MEMOISED: EACH COMPUTED ONCE"}
+      </text>
+      <line
+        className="stroke-emerald-600 dark:stroke-emerald-400"
+        x1="530"
+        y1="40"
+        x2="460"
+        y2="75"
+        strokeWidth="2"
+      />
+      <line
+        className="stroke-emerald-600 dark:stroke-emerald-400"
+        x1="530"
+        y1="40"
+        x2="600"
+        y2="75"
+        strokeWidth="2"
+      />
+      <line
+        className="stroke-emerald-600 dark:stroke-emerald-400"
+        x1="460"
+        y1="100"
+        x2="420"
+        y2="135"
+        strokeWidth="2"
+      />
+      <line
+        className="stroke-emerald-600 dark:stroke-emerald-400"
+        x1="460"
+        y1="100"
+        x2="500"
+        y2="135"
+        strokeWidth="2"
+      />
+      <line
+        className="stroke-emerald-600 dark:stroke-emerald-400"
+        x1="420"
+        y1="160"
+        x2="395"
+        y2="195"
+        strokeWidth="2"
+      />
+      <line
+        className="stroke-emerald-600 dark:stroke-emerald-400"
+        x1="420"
+        y1="160"
+        x2="445"
+        y2="195"
+        strokeWidth="2"
+      />
+      <circle
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        cx="530"
+        cy="35"
+        r="16"
+        strokeWidth="2"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="530"
+        y="39"
+        fontWeight="500"
+      >
+        {"f(5)"}
+      </text>
+      <circle
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        cx="460"
+        cy="90"
+        r="16"
+        strokeWidth="2"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="460"
+        y="94"
+        fontWeight="500"
+      >
+        {"f(4)"}
+      </text>
+      <circle
+        className="fill-amber-500/15 stroke-amber-500"
+        cx="600"
+        cy="90"
+        r="16"
+        strokeWidth="2"
+      />
+      <text
+        className="fill-amber-700 dark:fill-amber-300"
+        x="600"
+        y="94"
+        fontWeight="500"
+      >
+        {"f(3)"}
+      </text>
+      <text className="font-sans fill-amber-500" x="600" y="117" fontSize="8">
+        {"cached!"}
+      </text>
+      <circle
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        cx="420"
+        cy="150"
+        r="16"
+        strokeWidth="2"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="420"
+        y="154"
+        fontWeight="500"
+      >
+        {"f(3)"}
+      </text>
+      <circle
+        className="fill-amber-500/15 stroke-amber-500"
+        cx="500"
+        cy="150"
+        r="14"
+        strokeWidth="2"
+      />
+      <text
+        className="fill-amber-700 dark:fill-amber-300"
+        x="500"
+        y="154"
+        fontWeight="500"
+        fontSize="10"
+      >
+        {"f(2)"}
+      </text>
+      <text className="font-sans fill-amber-500" x="500" y="177" fontSize="8">
+        {"cached!"}
+      </text>
+      <circle
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        cx="395"
+        cy="205"
+        r="14"
+        strokeWidth="1.5"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="395"
+        y="209"
+        fontSize="10"
+      >
+        {"f(2)"}
+      </text>
+      <circle
+        className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+        cx="445"
+        cy="205"
+        r="14"
+        strokeWidth="1.5"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="445"
+        y="209"
+        fontSize="10"
+      >
+        {"f(1)"}
+      </text>
+      <text
+        className="font-sans fill-emerald-600 dark:fill-emerald-400"
+        x="530"
+        y="250"
+        fontSize="10"
+      >
+        {"Only n distinct calls, O(n) in total"}
+      </text>
+    </g>
+  </svg>
+</Figure>
+
+## Climbing stairs
+
+You can climb 1 or 2 steps at a time. How many distinct ways are there to reach step n? It is Fibonacci in disguise: `ways(n) = ways(n-1) + ways(n-2)`.
+
+### Memoised
+
+```ts
+function climbStairsMemo(n: number): number {
+  const memo = new Map<number, number>();
+
+  function dp(i: number): number {
+    if (i <= 1) return 1;
+    if (memo.has(i)) return memo.get(i)!;
+    const result = dp(i - 1) + dp(i - 2);
+    memo.set(i, result);
+    return result;
+  }
+
+  return dp(n);
+}
+```
+
+### Tabulated
+
+```ts
+function climbStairsTab(n: number): number {
+  if (n <= 1) return 1;
+  let prev2 = 1,
+    prev1 = 1;
+  for (let i = 2; i <= n; i++) {
+    const curr = prev1 + prev2;
+    prev2 = prev1;
+    prev1 = curr;
+  }
+  return prev1;
+}
+
+// climbStairsTab(5)  → 8
+// (paths: 11111, 1112, 1121, 1211, 2111, 122, 212, 221)
+```
+
+## Coin change
+
+Given some coin denominations and a target amount, find the **fewest coins** that make the amount. It is classic 1D tabulation: for each amount from 1 up to the target, try every coin and keep the minimum.
+
+```ts
+function coinChange(coins: number[], amount: number): number {
+  const dp = new Array(amount + 1).fill(Infinity);
+  dp[0] = 0;
+
+  for (let i = 1; i <= amount; i++) {
+    for (const coin of coins) {
+      if (coin <= i) {
+        dp[i] = Math.min(dp[i], dp[i - coin] + 1);
+      }
+    }
+  }
+
+  return dp[amount] === Infinity ? -1 : dp[amount];
+}
+
+// coinChange([1, 5, 10, 25], 30)  → 2  (25 + 5)
+// coinChange([2], 3)              → -1 (impossible)
+```
+
+**The DP table** for coins = [1, 3, 4] and amount = 6:
+
+| Amount     | 0    | 1   | 2   | 3   | 4   | 5   | 6   |
+| ---------- | ---- | --- | --- | --- | --- | --- | --- |
+| Min coins  | 0    | 1   | 2   | 1   | 1   | 2   | 2   |
+| Best coins | none | 1   | 1+1 | 3   | 4   | 1+4 | 3+3 |
+
+<Callout title="Recurrence">
+  `dp[i] = min(dp[i - coin] + 1)` over every coin that fits. Each cell holds the
+  fewest coins that make amount i. The table fills from 0 upwards, so by the
+  time we reach dp[6], every smaller amount is already solved. Note that a
+  greedy "biggest coin first" would pick 4 + 1 + 1 here, one coin too many.
+</Callout>
+
+## Longest common subsequence (LCS)
+
+Given two strings, find the length of their longest common subsequence: characters that appear in both, in the same order, but not necessarily next to each other. It is a classic 2D DP problem.
+
+```ts
+function longestCommonSubsequence(text1: string, text2: string): number {
+  const m = text1.length;
+  const n = text2.length;
+  const dp: number[][] = Array.from({ length: m + 1 }, () =>
+    new Array(n + 1).fill(0),
+  );
+
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      if (text1[i - 1] === text2[j - 1]) {
+        dp[i][j] = dp[i - 1][j - 1] + 1;
+      } else {
+        dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+      }
+    }
+  }
+
+  return dp[m][n];
+}
+
+// longestCommonSubsequence("abcde", "ace")  → 3  ("ace")
+// longestCommonSubsequence("abc", "def")    → 0
+```
+
+<Callout title="Reading the 2D table">
+  `dp[i][j]` is the LCS length of `text1[0..i-1]` and `text2[0..j-1]`. When the
+  characters match, extend the diagonal. Otherwise take the better of dropping a
+  character from either string. Time is O(m·n). Keeping only two rows, sized by
+  the shorter string, cuts space to O(min(m, n)).
+</Callout>
+
+## 0/1 knapsack
+
+Given items with weights and values and a capacity limit, maximise the total value without going over the capacity. Each item is either taken whole or left behind.
+
+```ts
+function knapsack(
+  weights: number[],
+  values: number[],
+  capacity: number,
+): number {
+  const n = weights.length;
+  const dp: number[][] = Array.from({ length: n + 1 }, () =>
+    new Array(capacity + 1).fill(0),
+  );
+
+  for (let i = 1; i <= n; i++) {
+    for (let w = 0; w <= capacity; w++) {
+      // Leave item i
+      dp[i][w] = dp[i - 1][w];
+
+      // Take item i, if it fits
+      if (weights[i - 1] <= w) {
+        dp[i][w] = Math.max(
+          dp[i][w],
+          dp[i - 1][w - weights[i - 1]] + values[i - 1],
+        );
+      }
+    }
+  }
+
+  return dp[n][capacity];
+}
+
+// knapsack([2, 3, 4, 5], [3, 4, 5, 6], 8)  → 10  (the items weighing 3 and 5: value 4 + 6)
+```
+
+<Callout title="The choice at each step">
+  For item i and capacity w, keep the better of two options: leave the item,
+  giving `dp[i-1][w]`, or take it, giving `dp[i-1][w - weight_i] + value_i`.
+  Reading from row `i-1` is what stops an item being used twice.
+</Callout>
+
+## House robber
+
+A robber works along a street of houses but cannot rob two neighbours, because the alarms are linked. Maximise the total haul. It is a tidy 1D DP.
+
+```ts
+function rob(nums: number[]): number {
+  if (nums.length === 0) return 0;
+  if (nums.length === 1) return nums[0];
+
+  let prev2 = 0; // dp[i-2]
+  let prev1 = 0; // dp[i-1]
+
+  for (const num of nums) {
+    const curr = Math.max(
+      prev1, // skip this house
+      prev2 + num, // rob it, plus the best from two houses back
+    );
+    prev2 = prev1;
+    prev1 = curr;
+  }
+
+  return prev1;
+}
+
+// rob([2, 7, 9, 3, 1])  → 12  (rob houses 0+2+4: 2+9+1=12)
+// rob([1, 2, 3, 1])     → 4   (rob houses 0+2: 1+3=4)
+```
+
+<Callout title="Recurrence relation">
+  `dp[i] = max(dp[i-1], dp[i-2] + nums[i])`. At each house the robber either
+  skips it, keeping the best total so far, or robs it and adds the best total
+  from two houses back. Only the last two values are ever needed, so O(1) space
+  is enough.
+</Callout>
+
+## Recognising DP problems
+
+DP problems tend to use the same kind of wording. When a problem statement reads like one of these, think DP:
+
+### DP signal phrases
+
+- **"Find the minimum or maximum..."** → optimisation DP
+- **"Count the number of ways..."** → counting DP
+- **"Is it possible to..."** → feasibility DP (boolean table)
+- **"Longest or shortest subsequence..."** → sequence DP (often 2D)
+- **"Partition into..."** → subset-sum variant
+
+<Callout title="DP or backtracking?" tone="warning">
+  If the problem asks you to *list every solution*, such as "list all subsets",
+  DP alone will not help and you need backtracking. DP shines when you need *one
+  best answer* or a *count*, not the solutions themselves.
+</Callout>
+
+## Complexity summary
+
+| Problem         | Time          | Space     | Technique                           |
+| --------------- | ------------- | --------- | ----------------------------------- |
+| Fibonacci       | O(n)          | O(1)      | 1D tabulation, space-optimised      |
+| Climbing stairs | O(n)          | O(1)      | 1D, same as Fibonacci               |
+| Coin change     | O(c × amount) | O(amount) | 1D tabulation (c coins)             |
+| LCS             | O(m × n)      | O(m × n)  | 2D tabulation                       |
+| 0/1 knapsack    | O(n × W)      | O(n × W)  | 2D tabulation (n items, capacity W) |
+| House robber    | O(n)          | O(1)      | 1D, space-optimised                 |
+
+## Try it: Fibonacci memoisation
+
+Watch the call tree for `fib(n)` expand. Cached values light up when they are reused rather than recomputed, and the memo table fills alongside.
+
+<Widget widgetKey="dsa:dynamic-programming" />

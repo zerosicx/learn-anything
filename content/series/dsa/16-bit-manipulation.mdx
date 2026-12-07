@@ -1,0 +1,241 @@
+---
+description: "Work directly on binary representations, from XOR tricks to Brian Kernighan's algorithm."
+---
+
+## Bitwise operators
+
+Bitwise operators work on the individual bits of a number's binary representation. They are among the cheapest instructions a CPU has, and in the right place they can stand in for more expensive arithmetic.
+
+| Operator             | Symbol | Description                       | Example (5 = 0101, 3 = 0011) |
+| -------------------- | ------ | --------------------------------- | ---------------------------- |
+| AND                  | `&`    | 1 if both bits are 1              | `5 & 3 = 1` (0001)           |
+| OR                   | `\|`   | 1 if either bit is 1              | `5 \| 3 = 7` (0111)          |
+| XOR                  | `^`    | 1 if bits differ                  | `5 ^ 3 = 6` (0110)           |
+| NOT                  | `~`    | Flip all bits                     | `~5 = -6` (two's complement) |
+| Left shift           | `<<`   | Shift left, fill with 0s          | `5 << 1 = 10` (1010)         |
+| Right shift          | `>>`   | Shift right, copying the sign bit | `5 >> 1 = 2` (0010)          |
+| Unsigned right shift | `>>>`  | Shift right, fill with 0s         | `-1 >>> 0 = 4294967295`      |
+
+<Callout title="TypeScript caveat">
+  JavaScript and TypeScript convert numbers to 32-bit signed integers before any
+  bitwise operation, so values above 2³¹-1 or below -2³¹ can give surprising
+  results. Most interview problems work with 32-bit integers, so this is rarely
+  a problem. For anything wider, use `BigInt`, which supports the same
+  operators.
+</Callout>
+
+## Binary representation
+
+Every integer is stored as a sequence of bits, so bit manipulation starts with reading binary comfortably. In a 32-bit signed integer, bit 31 is the sign bit: 0 for non-negative and 1 for negative, using two's complement.
+
+```ts
+// See the binary representation
+const n = 42;
+console.log(n.toString(2));
+// "101010"
+
+// Pad to see all 32 bits
+function toBin32(n: number): string {
+  return (n >>> 0).toString(2).padStart(32, "0");
+}
+
+console.log(toBin32(42));
+// "00000000000000000000000000101010"
+
+console.log(toBin32(-1));
+// "11111111111111111111111111111111" (all 1s = -1 in two's complement)
+```
+
+## Common bit tricks
+
+These one-liners come up again and again in bit manipulation problems. Each relies on one property of binary arithmetic.
+
+### Check even or odd
+
+```ts
+const isOdd = (n: number): boolean => (n & 1) === 1;
+// The last bit is 1 for odd numbers and 0 for even ones.
+// Unlike n % 2, which gives -1 for negative odd numbers, this is always 0 or 1.
+```
+
+### Check power of 2
+
+```ts
+const isPowerOf2 = (n: number): boolean => n > 0 && (n & (n - 1)) === 0;
+// Powers of 2 have exactly one set bit: 1000...0
+// n - 1 flips every bit from that bit down: 0111...1
+// So the AND is 0 only when there was exactly one set bit.
+```
+
+### Swap without a temporary variable
+
+```ts
+function bitwiseSwap(a: number, b: number): [number, number] {
+  a = a ^ b;
+  b = a ^ b; // b = (a^b)^b = a
+  a = a ^ b; // a = (a^b)^a = b
+  return [a, b];
+}
+// XOR is its own inverse: x ^ x = 0 and x ^ 0 = x.
+// A party trick in JavaScript, where [a, b] = [b, a] is clearer.
+```
+
+### Set, clear, toggle or read one bit
+
+```ts
+const setBit = (n: number, pos: number): number => n | (1 << pos);
+
+const clearBit = (n: number, pos: number): number => n & ~(1 << pos);
+
+const toggleBit = (n: number, pos: number): number => n ^ (1 << pos);
+
+const getBit = (n: number, pos: number): number => (n >> pos) & 1;
+```
+
+## Single number
+
+In an array where every element appears **twice** except one, find the one that appears once. XOR cancels the pairs, because `a ^ a = 0` and `a ^ 0 = a`.
+
+```ts
+function singleNumber(nums: number[]): number {
+  let result = 0;
+  for (const num of nums) {
+    result ^= num;
+  }
+  return result;
+}
+
+// singleNumber([4, 1, 2, 1, 2])  → 4
+// Step by step: 0^4=4, 4^1=5, 5^2=7, 7^1=6, 6^2=4
+```
+
+<Callout title="XOR properties that make this work">
+  - **Commutative:** `a ^ b = b ^ a`, so order does not matter.
+  - **Associative:** `(a ^ b) ^ c = a ^ (b ^ c)`, so grouping does not matter.
+  - **Self-inverse:** `a ^ a = 0`, so pairs cancel.
+  - **Identity:** `a ^ 0 = a`, so XOR with zero changes nothing.
+
+XOR everything together and each pair collapses to 0, leaving only the lone element.
+
+</Callout>
+
+## Number of 1 bits
+
+Count the set bits (the 1s) in a number's binary representation. **Brian Kernighan's algorithm** relies on `n & (n - 1)` clearing the lowest set bit: count how many times you can do that before reaching zero.
+
+```ts
+function hammingWeight(n: number): number {
+  let count = 0;
+  while (n !== 0) {
+    n = n & (n - 1);
+    count++;
+  }
+  return count;
+}
+
+// hammingWeight(11)  → 3   (1011 has three 1-bits)
+// hammingWeight(128) → 1   (10000000)
+// hammingWeight(255) → 8   (11111111)
+```
+
+<Callout title="Why n & (n - 1) clears the lowest set bit">
+  Subtracting 1 flips every bit from the lowest set bit downward, for example
+  `1010 - 1 = 1001`. ANDing with the original clears that lowest 1 and leaves
+  everything above it alone. The loop runs once per set bit, O(k), rather than
+  once for each of the 32 bits.
+</Callout>
+
+## Counting bits
+
+For every number from 0 to n, count its 1 bits. The DP idea is `countBits[i] = countBits[i >> 1] + (i & 1)`: shifting right drops the last bit, and you add 1 back if that bit was set.
+
+```ts
+function countBits(n: number): number[] {
+  const result = new Array(n + 1).fill(0);
+
+  for (let i = 1; i <= n; i++) {
+    result[i] = result[i >> 1] + (i & 1);
+  }
+
+  return result;
+}
+
+// countBits(5)  → [0, 1, 1, 2, 1, 2]
+//                  0  1  10 11 100 101
+// countBits(2)  → [0, 1, 1]
+```
+
+**Time:** O(n). **Space:** O(n). Each count takes O(1), built from one computed earlier.
+
+## Reverse bits
+
+Reverse all 32 bits of an unsigned integer. Work one bit at a time: take the lowest bit of the input and push it onto the result.
+
+```ts
+function reverseBits(n: number): number {
+  let result = 0;
+
+  for (let i = 0; i < 32; i++) {
+    result = (result << 1) | (n & 1);
+    n >>>= 1;
+  }
+
+  return result >>> 0;
+}
+
+// reverseBits(43261596)
+// Binary: 00000010100101000001111010011100
+// Reversed: 00111001011110000010100101000000
+// → 964176192
+```
+
+The `>>> 0` at the end turns the result into an unsigned 32-bit integer. That matters whenever the reversed value has its top bit set, which JavaScript would otherwise read as negative.
+
+## Missing number
+
+An array holds `n` distinct numbers from the range `[0, n]`, so exactly one is missing. XOR every number with every index (and with n itself): each value that is present cancels, leaving the missing one.
+
+```ts
+function missingNumber(nums: number[]): number {
+  let xor = nums.length;
+
+  for (let i = 0; i < nums.length; i++) {
+    xor ^= i ^ nums[i];
+  }
+
+  return xor;
+}
+
+// missingNumber([3, 0, 1])     → 2
+// missingNumber([9,6,4,2,3,5,7,0,1]) → 8
+// missingNumber([0])           → 1
+```
+
+<Callout title="Alternative: sum formula">
+  You could also compute `n*(n+1)/2 - sum(nums)`. Both are O(n) time and O(1)
+  space. XOR can never overflow, which matters in languages with fixed-size
+  integers; in JavaScript both are safe for any realistic n.
+</Callout>
+
+## Bit manipulation cheat sheet
+
+| Trick                     | Expression                     | Why it works                             |
+| ------------------------- | ------------------------------ | ---------------------------------------- |
+| Check odd                 | `n & 1`                        | Lowest bit is 1 for odd numbers          |
+| Power of 2                | `n > 0 && (n & (n - 1)) === 0` | Only one bit set                         |
+| Clear lowest set bit      | `n & (n - 1)`                  | n - 1 flips from the lowest set bit down |
+| Isolate lowest set bit    | `n & (-n)`                     | Two's complement: -n = ~n + 1            |
+| Set bit at position k     | `n \| (1 << k)`                | OR with a mask                           |
+| Clear bit at position k   | `n & ~(1 << k)`                | AND with inverted mask                   |
+| Toggle bit at position k  | `n ^ (1 << k)`                 | XOR flips the target bit                 |
+| Get bit at position k     | `(n >> k) & 1`                 | Shift the bit to position 0, then mask   |
+| Multiply by 2<sup>k</sup> | `n << k`                       | Each left shift doubles (within 32 bits) |
+| Divide by 2<sup>k</sup>   | `n >> k`                       | Each right shift halves, rounding down   |
+| Swap two values           | `a^=b; b^=a; a^=b`             | XOR is self-inverse                      |
+| All 1s mask (32-bit)      | `~0` or `-1`                   | NOT zero flips every bit to 1            |
+
+## Try it: bitwise operations
+
+Set two 8-bit numbers and an operator, and watch the result update bit by bit.
+
+<Widget widgetKey="dsa:bit-manipulation" />

@@ -1,0 +1,220 @@
+---
+description: "Make the locally best choice at each step, and learn when that is enough for a globally best answer."
+---
+
+## What is a greedy algorithm?
+
+A greedy algorithm builds a solution piece by piece, always taking the option that looks best _right now_ and never revisiting earlier choices. Dynamic programming weighs every possibility before settling on the best; greedy commits to each decision and never backtracks.
+
+For greedy to give an optimal answer, the problem needs two properties:
+
+1. **Greedy choice property:** making the locally best choice still leaves a globally best answer within reach. Taking the best option at each step never locks you out of the overall best.
+2. **Optimal substructure:** the best answer to the problem contains the best answers to its subproblems. DP needs this property too.
+
+When both hold, greedy beats DP: the same answer with simpler and usually faster code. The hard part is _proving_ that greedy works for a given problem.
+
+## When does greedy work?
+
+Some problems where greedy is provably optimal share a formal structure called a _matroid_, which roughly means local decisions are always safe to commit to. In practice, you build intuition by working through the classic problems and spotting the patterns.
+
+**Greedy or DP?** Both need optimal substructure. The difference is the greedy choice property. When it holds, you can follow a single branch at each step. When it fails, you have to weigh several branches, and DP keeps that affordable by reusing _overlapping subproblems_.
+
+| Aspect            | Greedy                                 | Dynamic programming                   |
+| ----------------- | -------------------------------------- | ------------------------------------- |
+| Choices           | One best choice per step               | All choices explored                  |
+| Backtracking      | Never                                  | Implicit via table                    |
+| Correctness proof | Needs greedy choice proof              | Bellman's principle                   |
+| Typical time      | O(n log n)                             | O(n²) or O(n·W)                       |
+| When to use       | Locally best is provably globally best | Locally best can miss the global best |
+
+<Callout title="Rule of thumb">
+  If you can sort the input and make one pass that keeps a simple invariant, it
+  is probably greedy. If you need to try both taking and skipping an element, it
+  is DP.
+</Callout>
+
+## Jump game
+
+Each element of an array is the longest jump you can make from that position. Can you reach the last index? The greedy idea is to track the **farthest reachable index** as you scan left to right. If the scan ever reaches a position beyond that, you are stuck.
+
+```ts
+function canJump(nums: number[]): boolean {
+  let maxReach = 0;
+
+  for (let i = 0; i < nums.length; i++) {
+    if (i > maxReach) return false;
+    maxReach = Math.max(maxReach, i + nums[i]);
+  }
+
+  return true;
+}
+
+// canJump([2, 3, 1, 1, 4])  → true   (0→1→4 or 0→2→3→4)
+// canJump([3, 2, 1, 0, 4])  → false  (stuck at index 3)
+```
+
+**Why greedy works:** we never have to decide _which_ path to take, only whether the end is reachable at all. The running maximum is enough, because every position up to it can be reached.
+
+## Jump game II
+
+Same setup, but now find the **fewest jumps** to reach the end. Think of it as BFS over ranges: each level is one jump, and we track where the current level ends and how far the next one can reach.
+
+```ts
+function jump(nums: number[]): number {
+  let jumps = 0;
+  let currentEnd = 0;
+  let farthest = 0;
+
+  for (let i = 0; i < nums.length - 1; i++) {
+    farthest = Math.max(farthest, i + nums[i]);
+
+    if (i === currentEnd) {
+      jumps++;
+      currentEnd = farthest;
+    }
+  }
+
+  return jumps;
+}
+
+// jump([2, 3, 1, 1, 4])  → 2  (0→1→4)
+// jump([2, 3, 0, 1, 4])  → 2  (0→1→4)
+```
+
+<Callout title="BFS analogy">
+  `currentEnd` marks where the current level ends. When the scan reaches it, we
+  jump to the next level, which ends at `farthest`. Each new level costs one
+  jump. The count is minimal because, as in BFS, every position k jumps away is
+  seen before any position k + 1 jumps away.
+</Callout>
+
+## Gas station
+
+There are `n` gas stations on a circular route. Station `i` provides `gas[i]` fuel, and driving on to the next station uses `cost[i]`. Return the index of a station you can start from and complete the circuit, or -1 if there is none.
+
+**The key idea:** if total gas ≥ total cost, a valid start _must_ exist. To find it, track the running surplus. Whenever it goes negative, the start has to be after the current station, so reset and try the next one.
+
+```ts
+function canCompleteCircuit(gas: number[], cost: number[]): number {
+  let totalSurplus = 0;
+  let currentSurplus = 0;
+  let start = 0;
+
+  for (let i = 0; i < gas.length; i++) {
+    const diff = gas[i] - cost[i];
+    totalSurplus += diff;
+    currentSurplus += diff;
+
+    if (currentSurplus < 0) {
+      start = i + 1;
+      currentSurplus = 0;
+    }
+  }
+
+  return totalSurplus >= 0 ? start : -1;
+}
+
+// canCompleteCircuit([1,2,3,4,5], [3,4,5,1,2])  → 3
+// canCompleteCircuit([2,3,4], [3,4,3])           → -1
+```
+
+<Callout title="Why one pass works">
+  If a run that starts at `s` fails at station `j`, then starting from *any*
+  station between `s` and `j` fails too: you would arrive at each one with no
+  more fuel than the run from `s` had. So it is safe to skip straight to `j + 1`
+  as the next candidate.
+</Callout>
+
+## Hand of straights
+
+Given an array of cards and a group size, decide whether the cards can be split into groups of that many consecutive numbers. The greedy approach always starts a group from the smallest card left.
+
+```ts
+function isNStraightHand(hand: number[], groupSize: number): boolean {
+  if (hand.length % groupSize !== 0) return false;
+
+  const counts = new Map<number, number>();
+  for (const card of hand) {
+    counts.set(card, (counts.get(card) ?? 0) + 1);
+  }
+
+  const sorted = [...counts.keys()].sort((a, b) => a - b);
+
+  for (const start of sorted) {
+    const count = counts.get(start)!;
+    if (count === 0) continue;
+
+    for (let j = 0; j < groupSize; j++) {
+      const card = start + j;
+      const available = counts.get(card) ?? 0;
+      if (available < count) return false;
+      counts.set(card, available - count);
+    }
+  }
+
+  return true;
+}
+
+// isNStraightHand([1,2,3,6,2,3,4,7,8], 3)  → true  ([1,2,3],[2,3,4],[6,7,8])
+// isNStraightHand([1,2,3,4,5], 4)           → false
+```
+
+**Why greedy works:** the smallest card _must_ start a group. It cannot sit in the middle or at the end of a run, because there is nothing smaller to come before it. So build a group from it and repeat.
+
+## Task scheduler
+
+Given a list of tasks (uppercase letters) and a cooldown `n` that must pass between two runs of the same task, find the least time needed to run them all. The most frequent task sets the shape of the schedule: place it first, then fill the gaps.
+
+```ts
+function leastInterval(tasks: string[], n: number): number {
+  const freq = new Array(26).fill(0);
+  for (const task of tasks) {
+    freq[task.charCodeAt(0) - 65]++;
+  }
+
+  const maxFreq = Math.max(...freq);
+  const maxCount = freq.filter((f) => f === maxFreq).length;
+
+  // (maxFreq - 1) full chunks of size (n + 1), plus a final partial chunk
+  const minSlots = (maxFreq - 1) * (n + 1) + maxCount;
+
+  return Math.max(minSlots, tasks.length);
+}
+
+// leastInterval(["A","A","A","B","B","B"], 2)  → 8
+// Schedule: A B _ A B _ A B  (8 slots)
+//
+// leastInterval(["A","A","A","B","B","B"], 0)  → 6
+// Schedule: A B A B A B  (no idle needed)
+```
+
+<Callout title="Visualising the formula">
+  Picture a grid with `maxFreq` rows and `n + 1` columns. Put the most frequent
+  task in the first column of every row, then fill the other columns with the
+  remaining tasks. Any gaps left over are idle time. If there are enough tasks
+  to fill every gap, the answer is just `tasks.length`.
+</Callout>
+
+## When greedy fails
+
+<Callout title="Counterexample: coin change" tone="warning">
+  With standard denominations such as 1, 5, 10 and 25, greedy works: always take the largest coin that fits. With other denominations it can fail.
+
+**Example:** coins = [1, 3, 4], amount = 6.
+
+- **Greedy:** take 4, then 1, then 1, for 3 coins.
+- **Optimal:** take 3, then 3, for 2 coins.
+
+Taking the biggest coin does not have the greedy choice property here. You need DP to explore both the "take 4" and "take 3" branches, which is why coin change is a classic DP problem.
+
+</Callout>
+
+## Complexity summary
+
+| Problem           | Time             | Space | Key idea                                       |
+| ----------------- | ---------------- | ----- | ---------------------------------------------- |
+| Jump game         | O(n)             | O(1)  | Track the farthest reachable index             |
+| Jump game II      | O(n)             | O(1)  | BFS over jump ranges                           |
+| Gas station       | O(n)             | O(1)  | Reset the start on a negative surplus          |
+| Hand of straights | O(n log n)       | O(n)  | Sort, then build groups from the smallest card |
+| Task scheduler    | O(t) for t tasks | O(1)  | Count frequencies, then apply the formula      |

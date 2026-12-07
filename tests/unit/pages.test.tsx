@@ -62,7 +62,9 @@ describe("home page", () => {
     await renderHome();
     const latest = screen.getByRole("list", { name: "Latest" });
     expect(
-      within(latest).getByRole("link", { name: "Easter road trip 2026" }),
+      within(latest).getByRole("link", {
+        name: "Easter road trip: Good Friday",
+      }),
     ).toHaveAttribute("href", "/travel-and-plans/easter-trip-2026/");
   });
 });

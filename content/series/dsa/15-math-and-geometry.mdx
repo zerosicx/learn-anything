@@ -1,0 +1,480 @@
+---
+description: "Modular arithmetic, number theory, matrix transformations and the maths patterns that come up in interviews."
+---
+
+## Mathematical algorithms overview
+
+Maths problems in coding interviews test whether you can spot patterns, swap brute force for a number-theory shortcut, and manipulate matrices. They rarely need advanced maths: mostly modular arithmetic, GCD, primes and spatial reasoning.
+
+The key skill is noticing when a mathematical property turns an O(n²) brute force into an O(n) or O(n log n) solution. These problems reward careful thinking about invariants and structure more than knowledge of data structures.
+
+## Modular arithmetic
+
+Modular arithmetic is the maths of remainders. When a problem involves huge numbers or things that wrap around, `mod` keeps values small and exposes the structure.
+
+### Key properties
+
+- `(a + b) % m = ((a % m) + (b % m)) % m`
+- `(a × b) % m = ((a % m) × (b % m)) % m`
+- `(a - b) % m = ((a % m) - (b % m) + m) % m`. Adding `m` matters in JavaScript, where `%` can return a negative result.
+
+```ts
+// Common mod patterns
+
+// Even or odd
+const isEven = (n: number): boolean => n % 2 === 0;
+
+// Wrap around a circular array
+const nextIndex = (i: number, len: number): number => (i + 1) % len;
+
+// Large-number mod, for counting problems
+const MOD = 1_000_000_007;
+function addMod(a: number, b: number): number {
+  return ((a % MOD) + (b % MOD)) % MOD;
+}
+
+// The product of two residues can pass 2^53, so multiply as BigInt
+function mulMod(a: number, b: number): number {
+  return Number((BigInt(a) * BigInt(b)) % BigInt(MOD));
+}
+```
+
+<Callout title="Why 10⁹ + 7?">
+  Many problems ask for answers modulo 1,000,000,007. It is prime, so modular
+  inverses exist, and it fits in a 32-bit signed integer. `(10⁹ + 7)²` also fits
+  in a 64-bit integer, so languages with 64-bit integers can multiply two
+  residues before reducing. JavaScript numbers are only exact up to
+  `Number.MAX_SAFE_INTEGER` (2⁵³ - 1, about 9 × 10¹⁵), and a product of two
+  residues can approach 10¹⁸. Adding residues is safe, but multiply them with
+  `BigInt`, as `mulMod` does above.
+</Callout>
+
+## GCD and LCM
+
+The **greatest common divisor** (GCD) of two integers is the largest number that divides both. The **least common multiple** (LCM) is the smallest number both divide into. They are linked by `LCM(a, b) = (a × b) / GCD(a, b)`.
+
+### Euclidean algorithm
+
+The Euclidean algorithm finds the GCD in O(log(min(a, b))) time by repeatedly replacing the pair with the smaller number and the remainder of dividing the two.
+
+```ts
+function gcd(a: number, b: number): number {
+  while (b !== 0) {
+    [a, b] = [b, a % b];
+  }
+  return a;
+}
+
+function lcm(a: number, b: number): number {
+  return (a / gcd(a, b)) * b;
+}
+
+// gcd(48, 18)  → 6
+// lcm(4, 6)    → 12
+// gcd(0, 5)    → 5
+```
+
+<Callout title="Why it works">
+  If `d` divides both `a` and `b`, it also divides `a % b`, because `a % b = a -
+  k·b` for some integer k. So `gcd(a, b) = gcd(b, a % b)`. The remainder shrinks
+  every step until it reaches 0, and the other value is then the GCD. Dividing
+  `a` by the GCD before multiplying, as `lcm` does, keeps the intermediate value
+  small.
+</Callout>
+
+## Sieve of Eratosthenes
+
+Find every prime up to `n`. Start by assuming every number ≥ 2 is prime. For each prime you find, mark its multiples as composite. You only need to sieve up to √n, because every composite ≤ n has a factor ≤ √n.
+
+```ts
+function sieve(n: number): number[] {
+  const isPrime = new Array(n + 1).fill(true);
+  isPrime[0] = isPrime[1] = false;
+
+  for (let i = 2; i * i <= n; i++) {
+    if (isPrime[i]) {
+      for (let j = i * i; j <= n; j += i) {
+        isPrime[j] = false;
+      }
+    }
+  }
+
+  return isPrime.reduce<number[]>((primes, val, idx) => {
+    if (val) primes.push(idx);
+    return primes;
+  }, []);
+}
+
+// sieve(30)  → [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+// sieve(10)  → [2, 3, 5, 7]
+```
+
+**Time:** O(n log log n), which is nearly linear. **Space:** O(n). Marking starts at `i²` rather than `2i` because every smaller multiple of `i` has a smaller prime factor and is already marked.
+
+## Power function (fast exponentiation)
+
+Compute x<sup>n</sup> in O(log n) time with binary exponentiation: square the base and halve the exponent at each step.
+
+```ts
+function myPow(x: number, n: number): number {
+  if (n === 0) return 1;
+
+  let exp = Math.abs(n);
+  let result = 1;
+  let base = x;
+
+  while (exp > 0) {
+    if (exp % 2 === 1) {
+      result *= base;
+    }
+    base *= base;
+    exp = Math.floor(exp / 2);
+  }
+
+  return n < 0 ? 1 / result : result;
+}
+
+// myPow(2, 10)   → 1024
+// myPow(2, -2)   → 0.25
+// myPow(3, 5)    → 243
+```
+
+<Callout title="The idea">
+  Write the exponent in binary. For example, x¹³ = x⁸ · x⁴ · x¹ because 13 =
+  1101₂. Each pass squares the base, moving to the next binary digit, and
+  multiplies it into the result when that digit is 1. That cuts n
+  multiplications down to O(log n).
+</Callout>
+
+## Rotate image (matrix rotation)
+
+Rotate an n×n matrix 90 degrees clockwise **in place**. The trick is to transpose it (swap rows and columns), then reverse each row. Two O(n²) passes do the rotation with no extra space.
+
+```ts
+function rotate(matrix: number[][]): void {
+  const n = matrix.length;
+
+  // Step 1: transpose (swap across the main diagonal)
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      [matrix[i][j], matrix[j][i]] = [matrix[j][i], matrix[i][j]];
+    }
+  }
+
+  // Step 2: reverse each row
+  for (const row of matrix) {
+    row.reverse();
+  }
+}
+
+// Input:  [[1,2,3],     After transpose: [[1,4,7],
+//          [4,5,6],                       [2,5,8],
+//          [7,8,9]]                       [3,6,9]]
+//
+// After reverse rows: [[7,4,1],
+//                      [8,5,2],
+//                      [9,6,3]]  ← 90° clockwise
+```
+
+### How it works
+
+<Figure>
+  <svg
+    className="mx-auto h-auto max-w-full fill-foreground"
+    viewBox="0 0 700 180"
+    width="700"
+    role="img"
+    aria-label="A 3 by 3 matrix of 1 to 9 is transposed so its rows become columns, then each row is reversed, giving the matrix rotated 90 degrees clockwise"
+  >
+    <g className="font-mono" fontSize="12" textAnchor="middle">
+      <text
+        className="font-sans fill-primary"
+        x="80"
+        y="15"
+        fontSize="11"
+        fontWeight="500"
+      >
+        {"Original"}
+      </text>
+      <g className="fill-card stroke-border">
+        <rect x="30" y="25" width="34" height="34" rx="3" />
+        <text className="fill-foreground" x="47" y="47">
+          {"1"}
+        </text>
+        <rect x="64" y="25" width="34" height="34" rx="3" />
+        <text className="fill-foreground" x="81" y="47">
+          {"2"}
+        </text>
+        <rect x="98" y="25" width="34" height="34" rx="3" />
+        <text className="fill-foreground" x="115" y="47">
+          {"3"}
+        </text>
+        <rect x="30" y="59" width="34" height="34" rx="3" />
+        <text className="fill-foreground" x="47" y="81">
+          {"4"}
+        </text>
+        <rect x="64" y="59" width="34" height="34" rx="3" />
+        <text className="fill-foreground" x="81" y="81">
+          {"5"}
+        </text>
+        <rect x="98" y="59" width="34" height="34" rx="3" />
+        <text className="fill-foreground" x="115" y="81">
+          {"6"}
+        </text>
+        <rect x="30" y="93" width="34" height="34" rx="3" />
+        <text className="fill-foreground" x="47" y="115">
+          {"7"}
+        </text>
+        <rect x="64" y="93" width="34" height="34" rx="3" />
+        <text className="fill-foreground" x="81" y="115">
+          {"8"}
+        </text>
+        <rect x="98" y="93" width="34" height="34" rx="3" />
+        <text className="fill-foreground" x="115" y="115">
+          {"9"}
+        </text>
+      </g>
+      <text
+        className="font-sans fill-muted-foreground"
+        x="195"
+        y="65"
+        fontSize="22"
+      >
+        {"→"}
+      </text>
+      <text
+        className="font-sans fill-muted-foreground"
+        x="195"
+        y="85"
+        fontSize="9"
+      >
+        {"transpose"}
+      </text>
+      <text
+        className="font-sans fill-amber-500"
+        x="320"
+        y="15"
+        fontSize="11"
+        fontWeight="500"
+      >
+        {"Transposed"}
+      </text>
+      <g className="fill-amber-500/15 stroke-amber-500">
+        <rect x="270" y="25" width="34" height="34" rx="3" />
+        <text className="fill-amber-700 dark:fill-amber-300" x="287" y="47">
+          {"1"}
+        </text>
+        <rect x="304" y="25" width="34" height="34" rx="3" />
+        <text className="fill-amber-700 dark:fill-amber-300" x="321" y="47">
+          {"4"}
+        </text>
+        <rect x="338" y="25" width="34" height="34" rx="3" />
+        <text className="fill-amber-700 dark:fill-amber-300" x="355" y="47">
+          {"7"}
+        </text>
+        <rect x="270" y="59" width="34" height="34" rx="3" />
+        <text className="fill-amber-700 dark:fill-amber-300" x="287" y="81">
+          {"2"}
+        </text>
+        <rect x="304" y="59" width="34" height="34" rx="3" />
+        <text className="fill-amber-700 dark:fill-amber-300" x="321" y="81">
+          {"5"}
+        </text>
+        <rect x="338" y="59" width="34" height="34" rx="3" />
+        <text className="fill-amber-700 dark:fill-amber-300" x="355" y="81">
+          {"8"}
+        </text>
+        <rect x="270" y="93" width="34" height="34" rx="3" />
+        <text className="fill-amber-700 dark:fill-amber-300" x="287" y="115">
+          {"3"}
+        </text>
+        <rect x="304" y="93" width="34" height="34" rx="3" />
+        <text className="fill-amber-700 dark:fill-amber-300" x="321" y="115">
+          {"6"}
+        </text>
+        <rect x="338" y="93" width="34" height="34" rx="3" />
+        <text className="fill-amber-700 dark:fill-amber-300" x="355" y="115">
+          {"9"}
+        </text>
+      </g>
+      <text
+        className="font-sans fill-muted-foreground"
+        x="435"
+        y="65"
+        fontSize="22"
+      >
+        {"→"}
+      </text>
+      <text
+        className="font-sans fill-muted-foreground"
+        x="435"
+        y="85"
+        fontSize="9"
+      >
+        {"reverse rows"}
+      </text>
+      <text
+        className="font-sans fill-emerald-600 dark:fill-emerald-400"
+        x="560"
+        y="15"
+        fontSize="11"
+        fontWeight="500"
+      >
+        {"Rotated 90°"}
+      </text>
+      <g className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400">
+        <rect x="510" y="25" width="34" height="34" rx="3" />
+        <text className="fill-emerald-600 dark:fill-emerald-400" x="527" y="47">
+          {"7"}
+        </text>
+        <rect x="544" y="25" width="34" height="34" rx="3" />
+        <text className="fill-emerald-600 dark:fill-emerald-400" x="561" y="47">
+          {"4"}
+        </text>
+        <rect x="578" y="25" width="34" height="34" rx="3" />
+        <text className="fill-emerald-600 dark:fill-emerald-400" x="595" y="47">
+          {"1"}
+        </text>
+        <rect x="510" y="59" width="34" height="34" rx="3" />
+        <text className="fill-emerald-600 dark:fill-emerald-400" x="527" y="81">
+          {"8"}
+        </text>
+        <rect x="544" y="59" width="34" height="34" rx="3" />
+        <text className="fill-emerald-600 dark:fill-emerald-400" x="561" y="81">
+          {"5"}
+        </text>
+        <rect x="578" y="59" width="34" height="34" rx="3" />
+        <text className="fill-emerald-600 dark:fill-emerald-400" x="595" y="81">
+          {"2"}
+        </text>
+        <rect x="510" y="93" width="34" height="34" rx="3" />
+        <text
+          className="fill-emerald-600 dark:fill-emerald-400"
+          x="527"
+          y="115"
+        >
+          {"9"}
+        </text>
+        <rect x="544" y="93" width="34" height="34" rx="3" />
+        <text
+          className="fill-emerald-600 dark:fill-emerald-400"
+          x="561"
+          y="115"
+        >
+          {"6"}
+        </text>
+        <rect x="578" y="93" width="34" height="34" rx="3" />
+        <text
+          className="fill-emerald-600 dark:fill-emerald-400"
+          x="595"
+          y="115"
+        >
+          {"3"}
+        </text>
+      </g>
+    </g>
+    <text
+      className="font-sans fill-muted-foreground"
+      x="350"
+      y="155"
+      textAnchor="middle"
+      fontSize="10"
+    >
+      {
+        "Transpose swaps (i,j) with (j,i). Reversing rows then gives the 90°\n      clockwise rotation."
+      }
+    </text>
+  </svg>
+</Figure>
+
+## Spiral matrix
+
+Walk an m×n matrix in spiral order: right, down, left, up, shrinking the boundary after each lap. Keep four boundaries and walk each edge in turn.
+
+```ts
+function spiralOrder(matrix: number[][]): number[] {
+  const result: number[] = [];
+  let top = 0,
+    bottom = matrix.length - 1;
+  let left = 0,
+    right = matrix[0].length - 1;
+
+  while (top <= bottom && left <= right) {
+    // Walk right
+    for (let col = left; col <= right; col++) result.push(matrix[top][col]);
+    top++;
+
+    // Walk down
+    for (let row = top; row <= bottom; row++) result.push(matrix[row][right]);
+    right--;
+
+    // Walk left
+    if (top <= bottom) {
+      for (let col = right; col >= left; col--)
+        result.push(matrix[bottom][col]);
+      bottom--;
+    }
+
+    // Walk up
+    if (left <= right) {
+      for (let row = bottom; row >= top; row--) result.push(matrix[row][left]);
+      left++;
+    }
+  }
+
+  return result;
+}
+
+// spiralOrder([[1,2,3],[4,5,6],[7,8,9]])
+// → [1,2,3,6,9,8,7,4,5]
+```
+
+## Detect happy number
+
+A number is **happy** if repeatedly replacing it with the sum of the squares of its digits eventually reaches 1. If it loops forever instead, it is not happy. Floyd's cycle detection (slow and fast pointers) finds the loop without storing every number seen.
+
+```ts
+function isHappy(n: number): boolean {
+  function sumOfSquares(num: number): number {
+    let sum = 0;
+    while (num > 0) {
+      const digit = num % 10;
+      sum += digit * digit;
+      num = Math.floor(num / 10);
+    }
+    return sum;
+  }
+
+  let slow = n;
+  let fast = sumOfSquares(n);
+
+  while (fast !== 1 && slow !== fast) {
+    slow = sumOfSquares(slow);
+    fast = sumOfSquares(sumOfSquares(fast));
+  }
+
+  return fast === 1;
+}
+
+// isHappy(19) → true   (19→82→68→100→1)
+// isHappy(2)  → false  (2→4→16→37→58→89→145→42→20→4 cycle)
+```
+
+<Callout title="Floyd's cycle detection here">
+  The sequence of values behaves like a linked list that either ends at 1 or
+  falls into a cycle. The slow pointer moves one step at a time and the fast
+  pointer two. If they meet, there is a cycle and the number is not happy. If
+  the fast pointer reaches 1, it is happy. This needs O(1) space, where the
+  alternative keeps a set of every value seen.
+</Callout>
+
+## Complexity summary
+
+| Problem               | Time            | Space                  | Key idea                     |
+| --------------------- | --------------- | ---------------------- | ---------------------------- |
+| GCD (Euclidean)       | O(log min(a,b)) | O(1)                   | Repeated remainder           |
+| Sieve of Eratosthenes | O(n log log n)  | O(n)                   | Mark multiples of primes     |
+| Fast exponentiation   | O(log n)        | O(1)                   | Square and halve             |
+| Rotate image          | O(n²)           | O(1)                   | Transpose, then reverse rows |
+| Spiral matrix         | O(m × n)        | O(1) beyond the output | Shrinking boundaries         |
+| Happy number          | O(log n)        | O(1)                   | Floyd's cycle detection      |

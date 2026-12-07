@@ -56,7 +56,11 @@ const articleSchema = contentBase.extend({
 });
 export type ArticleContent = z.infer<typeof articleSchema>;
 
-const chapterRefSchema = z.object({ slug, title: z.string().min(1) });
+const chapterRefSchema = z.object({
+  slug,
+  title: z.string().min(1),
+  description: z.string().min(1).optional(),
+});
 
 const seriesSchema = contentBase.extend({
   kind: z.literal("series"),
@@ -95,16 +99,42 @@ const quizSchema = contentBase.extend({
 });
 export type QuizContent = z.infer<typeof quizSchema>;
 
+const ratingSchema = z.object({
+  score: z.number().min(0).max(5),
+  reviews: z.number().int().nonnegative(),
+});
+
+/** A place a reader can get directions to; `mapsQuery` feeds a Maps search. */
+const placeSchema = z.object({
+  name: z.string().min(1),
+  address: z.string().min(1),
+  mapsQuery: z.string().min(1),
+  rating: ratingSchema.optional(),
+});
+
 const itinerarySchema = contentBase.extend({
   kind: z.literal("itinerary"),
+  tripDate: z.string().date().optional(),
+  notice: z
+    .object({ title: z.string().min(1), body: z.string().min(1) })
+    .optional(),
   stops: z
     .array(
       z.object({
         name: z.string().min(1),
+        /** Label for the jump navigation when `name` is too long. */
+        shortName: z.string().min(1).optional(),
         time: z.string().optional(),
         kind: z.enum(["drive", "stop", "cafe", "hotel"]),
         coords: z.tuple([z.number(), z.number()]).optional(),
         notes: z.string().optional(),
+        area: z.string().min(1).optional(),
+        duration: z.string().min(1).optional(),
+        address: z.string().min(1).optional(),
+        mapsQuery: z.string().min(1).optional(),
+        rating: ratingSchema.optional(),
+        extras: z.array(z.string().min(1)).default([]),
+        backup: placeSchema.optional(),
       }),
     )
     .min(1),

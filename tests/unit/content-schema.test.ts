@@ -105,6 +105,23 @@ describe("Content schema: valid fixtures per kind", () => {
     expect(safeParseContent(itinerary).success).toBe(true);
   });
 
+  it("keeps an optional description on series chapters", () => {
+    const parsed = parseContent({
+      ...series,
+      sections: [
+        {
+          label: "Foundations",
+          chapters: [
+            { slug: "intro", title: "Introduction", description: "Start." },
+          ],
+        },
+      ],
+    });
+    expect(
+      parsed.kind === "series" && parsed.sections[0]?.chapters[0]?.description,
+    ).toBe("Start.");
+  });
+
   it("keeps format independent of kind", () => {
     const parsed = parseContent(article);
     expect(parsed.format).toBe("tutorial");
@@ -123,6 +140,45 @@ describe("Content schema: valid fixtures per kind", () => {
     });
     expect(parsed.tags).toEqual([]);
     expect(parsed.draft).toBe(false);
+  });
+});
+
+describe("Itinerary schema", () => {
+  it("parses an itinerary with a notice, places, ratings and a backup", () => {
+    const parsed = parseContent({
+      ...itinerary,
+      tripDate: "2026-04-03",
+      notice: { title: "Heads up", body: "Call ahead." },
+      stops: [
+        {
+          name: "Bellyfish Cafe",
+          shortName: "Bellyfish",
+          kind: "cafe",
+          time: "12:15 PM",
+          area: "Terrigal",
+          duration: "60 min stop",
+          address: "112 Terrigal Esplanade",
+          mapsQuery: "Bellyfish Cafe Terrigal",
+          rating: { score: 4.5, reviews: 932 },
+          extras: ["Gluten-free options"],
+          backup: {
+            name: "Tommy's Cafe",
+            address: "1a Gertrude Pl, Gosford",
+            mapsQuery: "Tommy's Cafe Gosford",
+            rating: { score: 4.4, reviews: 1027 },
+          },
+        },
+      ],
+    });
+    expect(parsed.kind === "itinerary" && parsed.stops[0]?.backup?.name).toBe(
+      "Tommy's Cafe",
+    );
+    expect(parsed.kind === "itinerary" && parsed.tripDate).toBe("2026-04-03");
+  });
+
+  it("defaults itinerary stop extras to an empty list", () => {
+    const parsed = parseContent(itinerary);
+    expect(parsed.kind === "itinerary" && parsed.stops[0]?.extras).toEqual([]);
   });
 });
 
@@ -160,6 +216,16 @@ describe("Content schema: invalid fixtures are rejected", () => {
     expect(
       safeParseContent({ ...article, publishedAt: "15/01/2026" }).success,
     ).toBe(false);
+  });
+
+  it("rejects an itinerary rating above five", () => {
+    const result = safeParseContent({
+      ...itinerary,
+      stops: [
+        { name: "Lookout", kind: "stop", rating: { score: 6, reviews: 1 } },
+      ],
+    });
+    expect(result.success).toBe(false);
   });
 
   it("reports a readable error path", () => {

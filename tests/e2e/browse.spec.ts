@@ -33,7 +33,7 @@ test("a deep link applies its filters on load", async ({ page }) => {
   await page.goto("/browse/?category=travel-and-plans");
   await expect(results(page)).toHaveCount(1);
   await expect(
-    page.getByRole("link", { name: "Easter road trip 2026" }),
+    page.getByRole("link", { name: "Easter road trip: Good Friday" }),
   ).toBeVisible();
 });
 

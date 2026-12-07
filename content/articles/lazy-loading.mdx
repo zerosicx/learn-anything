@@ -1,0 +1,326 @@
+---
+kind: article
+slug: lazy-loading
+title: "Lazy loading"
+description: "Don't load things until you actually need them: faster apps, less bandwidth and happier users, with dynamic import(), React.lazy and native image lazy loading."
+category: software-engineering
+format: tutorial
+tags:
+  - performance
+  - javascript
+  - react
+publishedAt: "2026-03-16"
+widgets:
+  - "demo:lazy-loading"
+---
+
+## The restaurant analogy
+
+Imagine you walk into a restaurant. The kitchen could serve you in one of two ways.
+
+### Without lazy loading
+
+The kitchen cooks _every dish on the menu_ the moment you sit down. You only ordered a salad, but they have also made 47 pasta dishes, 12 steaks and a birthday cake. Your salad takes ages because the kitchen is swamped with work nobody asked for.
+
+### With lazy loading
+
+The kitchen only makes your salad when you order it. If you want dessert later, they make it _then_. It is fast and efficient, with no wasted work.
+
+<Callout title="The core idea">
+  Lazy loading means not loading something until you actually need it. Your app
+  starts faster because it only downloads the code, images or data the user
+  actually uses, at the moment they use it.
+</Callout>
+
+## Eager loading: static `import`
+
+Normally, an `import` at the top of a file is loaded as soon as the page loads, whether or not the user ever sees what it brings in. These are **static imports**, also called eager imports.
+
+```ts
+// These all load as soon as this file runs, no matter what
+import { Chart } from "chart.js";
+import { PDFExporter } from "./pdf-exporter";
+import { MarkdownEditor } from "./markdown-editor";
+import { VideoPlayer } from "./video-player";
+```
+
+Even if the user never opens the chart, never exports a PDF, never writes any markdown and never plays a video, _all_ of that code is downloaded and parsed up front. That is a lot of wasted work.
+
+## Dynamic `import()`
+
+JavaScript has a built-in answer: the dynamic `import()` expression. Rather than loading a module at the top of the file, you call `import()` like a function inside your code. It returns a **promise** that resolves to the module once it is ready.
+
+```ts
+// Nothing is loaded yet; this only defines a function
+async function openChartPanel() {
+  // The chart code downloads now, when the user clicks "Show chart"
+  const { Chart } = await import("chart.js");
+
+  const chart = new Chart(canvas, {
+    type: "bar",
+    data: salesData,
+  });
+}
+```
+
+Here is the difference side by side.
+
+### Static import (eager)
+
+```ts
+import { Chart } from "chart.js";
+```
+
+Loaded at startup. The module is downloaded and parsed before any of your code runs.
+
+### Dynamic import (lazy)
+
+```ts
+const { Chart } = await import("chart.js");
+```
+
+Loaded on demand, when this line runs. The rest of the page does not wait for it.
+
+<Callout title="How bundlers handle this">
+  When a bundler such as webpack or Vite sees a dynamic `import()`, it splits
+  that module into a **separate chunk**, its own `.js` file. The browser only
+  fetches that chunk when the `import()` call runs. This is called **code
+  splitting**.
+</Callout>
+
+## A practical example: a settings page
+
+Picture a dashboard app with a settings page. The page has four tabs: Profile, Notifications, Billing, and Admin, which only admins can see. Each tab has a complex UI. Without lazy loading, every user downloads the code for every tab, including an Admin panel they will never see.
+
+```ts
+// settings-page.ts
+
+type TabName = "profile" | "notifications" | "billing" | "admin";
+
+async function loadTab(tab: TabName) {
+  switch (tab) {
+    case "profile":
+      return import("./tabs/profile");
+    case "notifications":
+      return import("./tabs/notifications");
+    case "billing":
+      return import("./tabs/billing");
+    case "admin":
+      return import("./tabs/admin");
+  }
+}
+
+// When the user clicks a tab:
+tabButton.addEventListener("click", async () => {
+  const module = await loadTab("billing");
+  module.render(container);
+});
+```
+
+Each tab's code lives in its own file, so the bundler makes a separate chunk for each. Users only download the tabs they actually click.
+
+## React: `React.lazy` and `Suspense`
+
+React has a built-in pattern for lazy-loading components. Wrap a dynamic `import()` in `React.lazy()` and React handles the rest, including showing a fallback while the component downloads.
+
+### The basic pattern
+
+```tsx
+import { Suspense, lazy, useState } from "react";
+
+// This does not load the chart code yet; it only creates a lazy wrapper
+const ChartPanel = lazy(() => import("./ChartPanel"));
+
+function Dashboard() {
+  const [showChart, setShowChart] = useState(false);
+
+  return (
+    <div>
+      <button onClick={() => setShowChart(true)}>Show chart</button>
+
+      {showChart && (
+        <Suspense fallback={<p>Loading chart...</p>}>
+          <ChartPanel />
+        </Suspense>
+      )}
+    </div>
+  );
+}
+```
+
+Here is what happens, step by step:
+
+1. `React.lazy()` wraps the dynamic `import()`. The chart code **is not loaded yet**.
+2. The user clicks "Show chart" and `showChart` becomes `true`.
+3. React tries to render `<ChartPanel />` for the first time, which starts the download.
+4. While it downloads, `<Suspense fallback={...}>` shows "Loading chart..." as a placeholder.
+5. Once the code arrives, the real `<ChartPanel>` renders in place of the fallback.
+
+### Skeleton placeholders
+
+Rather than a line of "Loading..." text, you can show a skeleton that mimics the shape of the real content. It feels faster, because the user sees the layout straight away.
+
+```tsx
+const UserProfile = lazy(() => import("./UserProfile"));
+
+function ProfileSkeleton() {
+  return (
+    <div className="profile-skeleton">
+      <div className="skeleton-avatar" />
+      <div className="skeleton-line wide" />
+      <div className="skeleton-line" />
+    </div>
+  );
+}
+
+// The skeleton shows at once; the real profile swaps in when it is ready
+<Suspense fallback={<ProfileSkeleton />}>
+  <UserProfile userId={42} />
+</Suspense>;
+```
+
+<Callout title="Choosing a fallback">
+  Use `fallback={null}` to show nothing at all, a spinner for a generic loading
+  state, or a skeleton for the best perceived performance. Make the skeleton
+  match the real component's layout.
+</Callout>
+
+## Route-based code splitting
+
+The biggest win usually comes from lazy loading at the **route level**. Each page of the app becomes its own chunk, downloaded only when the user navigates to it.
+
+```tsx
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Suspense, lazy } from "react";
+
+// Each page is its own lazy-loaded chunk
+const Home = lazy(() => import("./pages/Home"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Settings = lazy(() => import("./pages/Settings"));
+const AdminPanel = lazy(() => import("./pages/AdminPanel"));
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Suspense fallback={<PageSpinner />}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="/admin" element={<AdminPanel />} />
+        </Routes>
+      </Suspense>
+    </BrowserRouter>
+  );
+}
+```
+
+A user who only visits Home and Dashboard never downloads the Settings or Admin code at all.
+
+## Caching with `memoizePromise`
+
+Once a lazy module has loaded, you do not want to fetch it again on the next call. A common pattern is to wrap the `import()` in a memoiser that keeps the promise:
+
+```ts
+function memoizePromise<T>(factory: () => Promise<T>): () => Promise<T> {
+  let cached: Promise<T> | null = null;
+  return () => {
+    if (!cached) {
+      cached = factory();
+    }
+    return cached;
+  };
+}
+
+// The PDF exporter downloads once, however many times this is called
+const getPdfExporter = memoizePromise(() => import("./pdf-exporter"));
+
+exportButton.addEventListener("click", async () => {
+  const { exportToPdf } = await getPdfExporter();
+  exportToPdf(document);
+});
+```
+
+<Callout title="Good news">
+  `React.lazy()` and native `import()` already cache for you: the browser never
+  fetches a module it has already loaded. `memoizePromise` is useful when you
+  want to control the caching yourself, for example in non-React code or when
+  you need to pass the loaded module around.
+</Callout>
+
+## Lazy-loading images
+
+Lazy loading is not just for JavaScript. Images are often the heaviest things on a page, and modern browsers can defer them natively.
+
+### The `loading="lazy"` attribute
+
+```html
+<!-- This image only loads when it enters (or nears) the viewport -->
+<img
+  src="hero-photo.jpg"
+  alt="Mountain landscape"
+  loading="lazy"
+  width="800"
+  height="400"
+/>
+
+<!-- By contrast, this image loads straight away (the default) -->
+<img src="logo.png" alt="Site logo" loading="eager" />
+```
+
+<Callout title="Don't lazy-load images above the fold" tone="warning">
+  Images that are visible as soon as the page opens, such as hero images and
+  logos, should load eagerly, which is the default. Lazy-loading them makes the
+  page feel slower, because the user stares at an empty space while the image
+  downloads.
+</Callout>
+
+### IntersectionObserver for custom control
+
+For more control, such as starting an animation or loading data when an element scrolls into view, use the `IntersectionObserver` API:
+
+```ts
+const observer = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const img = entry.target as HTMLImageElement;
+        img.src = img.dataset.src ?? "";
+        img.classList.add("loaded");
+        observer.unobserve(img);
+      }
+    });
+  },
+  { rootMargin: "200px" }, // start loading 200px before it is visible
+);
+
+document.querySelectorAll("img[data-src]").forEach((img) => {
+  observer.observe(img);
+});
+```
+
+## When not to lazy-load
+
+| Situation                           | Why not                                                                                                                                      |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Small modules (under about 5 KB)    | The extra request costs more than it saves. Fetching a tiny file separately can be slower than bundling it up front.                         |
+| Critical-path UI                    | Anything on the first screen (navigation, the hero section, the main content) should load eagerly. Lazy-loading it causes a visible flicker. |
+| Images above the fold               | The logo and hero image should load eagerly. Deferring them makes the first paint look broken.                                               |
+| Features used on almost every visit | If nearly every user needs a feature every time, eager loading is simpler and skips the loading state.                                       |
+
+## Try it: eager versus lazy loading
+
+Simulate the same page loading both ways and compare which modules download, and when.
+
+<Widget widgetKey="demo:lazy-loading" />
+
+## Why bother?
+
+Real-world apps are big. If they loaded every feature up front (charts, PDF export, admin panels, video players, settings), the first page load would be painfully slow. Lazy loading gives you:
+
+- **Faster startup:** load only the core shell and the current page.
+- **Less bandwidth:** users who never open settings never download its code.
+- **Better perceived performance:** show a placeholder at once and swap in the real content when it is ready.
+- **A smaller initial bundle:** far less JavaScript for the browser to parse on first load.
+
+**In short:** lazy loading means "I'll deal with it when I need it". Your app loads faster because it only downloads the code a user actually uses, at the moment they use it.

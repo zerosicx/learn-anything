@@ -1,0 +1,443 @@
+---
+description: "Sort first, sweep second: the pattern for merging, inserting and scheduling intervals."
+---
+
+## Interval problems
+
+An interval `[start, end]` is a range on a number line: a meeting, the lifetime of a process, a booking window. Interval problems ask you to merge overlapping ranges, count conflicts or find gaps.
+
+The first step is almost always to **sort by start**. That turns a jumble of intervals into a sequence you can process left to right in one sweep. Nearly every interval problem follows the same pattern:
+
+1. Sort the intervals by start (or sometimes by end).
+2. Walk through them once, keeping some state, such as the current merged interval or a count of overlaps.
+3. Decide what to do at each step based on whether two intervals overlap. Once sorted by start, `a` and `b` overlap exactly when `a.end >= b.start`.
+
+## Visualising overlaps
+
+<Figure>
+  <svg
+    className="mx-auto h-auto max-w-full fill-foreground"
+    viewBox="0 0 700 200"
+    width="700"
+    role="img"
+    aria-label="Five intervals on a number line from 0 to 18: [1,3], [2,6] and [5,7] overlap and merge into [1,7], while [8,10] and [15,18] stand alone"
+  >
+    <defs>
+      <marker
+        id="c14-1-arrowhead"
+        markerWidth="8"
+        markerHeight="6"
+        refX="8"
+        refY="3"
+        orient="auto"
+      >
+        <polygon className="fill-muted-foreground" points="0 0, 8 3, 0 6" />
+      </marker>
+    </defs>
+    <line
+      className="stroke-muted-foreground"
+      x1="40"
+      y1="170"
+      x2="660"
+      y2="170"
+      strokeWidth="1.5"
+      markerEnd="url(#c14-1-arrowhead)"
+    />
+    <g
+      className="font-mono fill-muted-foreground"
+      fontSize="10"
+      textAnchor="middle"
+    >
+      <text x="60" y="188">
+        {"0"}
+      </text>
+      <text x="120" y="188">
+        {"2"}
+      </text>
+      <text x="180" y="188">
+        {"4"}
+      </text>
+      <text x="240" y="188">
+        {"6"}
+      </text>
+      <text x="300" y="188">
+        {"8"}
+      </text>
+      <text x="360" y="188">
+        {"10"}
+      </text>
+      <text x="420" y="188">
+        {"12"}
+      </text>
+      <text x="480" y="188">
+        {"14"}
+      </text>
+      <text x="540" y="188">
+        {"16"}
+      </text>
+      <text x="600" y="188">
+        {"18"}
+      </text>
+    </g>
+    <g className="font-mono fill-card" fontSize="10" textAnchor="middle">
+      <rect
+        className="fill-primary"
+        x="90"
+        y="20"
+        width="60"
+        height="26"
+        rx="4"
+      />
+      <text x="120" y="37">
+        {"[1,3]"}
+      </text>
+      <rect
+        className="fill-primary"
+        x="120"
+        y="52"
+        width="120"
+        height="26"
+        rx="4"
+        opacity="0.8"
+      />
+      <text x="180" y="69">
+        {"[2,6]"}
+      </text>
+      <rect
+        className="fill-amber-500"
+        x="190"
+        y="84"
+        width="60"
+        height="26"
+        rx="4"
+      />
+      <text className="fill-card" x="220" y="101">
+        {"[5,7]"}
+      </text>
+      <rect
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="300"
+        y="20"
+        width="60"
+        height="26"
+        rx="4"
+      />
+      <text x="330" y="37">
+        {"[8,10]"}
+      </text>
+      <rect
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="510"
+        y="20"
+        width="90"
+        height="26"
+        rx="4"
+      />
+      <text x="555" y="37">
+        {"[15,18]"}
+      </text>
+    </g>
+    <g className="font-sans" fontSize="10">
+      <path
+        className="stroke-primary"
+        d="M90 115 Q90 130 150 130 Q210 130 250 130"
+        fill="none"
+        strokeWidth="1.5"
+      />
+      <text
+        className="fill-primary"
+        x="170"
+        y="148"
+        textAnchor="middle"
+        fontWeight="500"
+      >
+        {"These three overlap → merge to [1,7]"}
+      </text>
+    </g>
+  </svg>
+</Figure>
+
+## Merge intervals
+
+Given a list of intervals, merge every group that overlaps. Sort by start, then sweep through, stretching the current interval whenever the next one overlaps it.
+
+```ts
+function merge(intervals: number[][]): number[][] {
+  if (intervals.length === 0) return [];
+  intervals.sort((a, b) => a[0] - b[0]);
+  const merged: number[][] = [intervals[0]];
+
+  for (let i = 1; i < intervals.length; i++) {
+    const last = merged[merged.length - 1];
+    const curr = intervals[i];
+
+    if (curr[0] <= last[1]) {
+      // Overlapping: stretch the end
+      last[1] = Math.max(last[1], curr[1]);
+    } else {
+      merged.push(curr);
+    }
+  }
+
+  return merged;
+}
+
+// merge([[1,3],[2,6],[8,10],[15,18]])
+// → [[1,6],[8,10],[15,18]]
+```
+
+### Step by step
+
+<Figure>
+  <svg
+    className="mx-auto h-auto max-w-full fill-foreground"
+    viewBox="0 0 650 160"
+    width="650"
+    role="img"
+    aria-label="A merge walkthrough on the sorted input [1,3], [2,6], [8,10], [15,18]: [1,3] and [2,6] merge into [1,6], then [8,10] and [15,18] are pushed unchanged"
+  >
+    <g className="font-sans" fontSize="10">
+      <text className="fill-foreground" x="10" y="15" fontWeight="500">
+        {"Sorted input:"}
+      </text>
+      <g className="font-mono" fontSize="11" textAnchor="middle">
+        <rect
+          className="fill-card stroke-border"
+          x="20"
+          y="24"
+          width="65"
+          height="24"
+          rx="4"
+        />
+        <text x="52" y="40">
+          {"[1,3]"}
+        </text>
+        <rect
+          className="fill-card stroke-border"
+          x="95"
+          y="24"
+          width="65"
+          height="24"
+          rx="4"
+        />
+        <text x="127" y="40">
+          {"[2,6]"}
+        </text>
+        <rect
+          className="fill-card stroke-border"
+          x="170"
+          y="24"
+          width="72"
+          height="24"
+          rx="4"
+        />
+        <text x="206" y="40">
+          {"[8,10]"}
+        </text>
+        <rect
+          className="fill-card stroke-border"
+          x="252"
+          y="24"
+          width="80"
+          height="24"
+          rx="4"
+        />
+        <text x="292" y="40">
+          {"[15,18]"}
+        </text>
+      </g>
+      <text className="fill-primary" x="10" y="75" fontWeight="500">
+        {"1."}
+      </text>
+      <text className="fill-foreground" x="22" y="75">
+        {
+          "Start with [1,3]. Next is [2,6]: 2 ≤ 3, so they overlap. Extend to\n        [1,6]."
+        }
+      </text>
+      <text className="fill-primary" x="10" y="100" fontWeight="500">
+        {"2."}
+      </text>
+      <text className="fill-foreground" x="22" y="100">
+        {"Current is [1,6]. Next is [8,10]: 8 > 6, no overlap. Push [8,10]."}
+      </text>
+      <text className="fill-primary" x="10" y="125" fontWeight="500">
+        {"3."}
+      </text>
+      <text className="fill-foreground" x="22" y="125">
+        {
+          "Current is [8,10]. Next is [15,18]: 15 > 10, no overlap. Push [15,18]."
+        }
+      </text>
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400"
+        x="10"
+        y="152"
+        fontWeight="500"
+      >
+        {"Result: [[1,6], [8,10], [15,18]]"}
+      </text>
+    </g>
+  </svg>
+</Figure>
+
+## Insert interval
+
+Given a _sorted, non-overlapping_ list of intervals and one new interval, insert it and merge where needed. Split the list into three groups: intervals entirely before the new one, intervals that overlap it, and intervals entirely after.
+
+```ts
+function insert(intervals: number[][], newInterval: number[]): number[][] {
+  const result: number[][] = [];
+  let i = 0;
+
+  // 1. Keep every interval that ends before newInterval starts
+  while (i < intervals.length && intervals[i][1] < newInterval[0]) {
+    result.push(intervals[i]);
+    i++;
+  }
+
+  // 2. Fold every overlapping interval into newInterval
+  while (i < intervals.length && intervals[i][0] <= newInterval[1]) {
+    newInterval[0] = Math.min(newInterval[0], intervals[i][0]);
+    newInterval[1] = Math.max(newInterval[1], intervals[i][1]);
+    i++;
+  }
+  result.push(newInterval);
+
+  // 3. Keep the rest
+  while (i < intervals.length) {
+    result.push(intervals[i]);
+    i++;
+  }
+
+  return result;
+}
+
+// insert([[1,3],[6,9]], [2,5])  → [[1,5],[6,9]]
+// insert([[1,2],[3,5],[6,7],[8,10],[12,16]], [4,8])
+// → [[1,2],[3,10],[12,16]]
+```
+
+## Non-overlapping intervals
+
+Find the fewest intervals to **remove** so that the rest do not overlap. That is the same as finding the **most** intervals you can keep without overlaps, the classic activity selection problem. Here intervals that only touch, such as [1,2] and [2,3], do not count as overlapping.
+
+The greedy strategy is to sort by _end_. Always keep the interval that finishes earliest, because it leaves the most room for the ones after it.
+
+```ts
+function eraseOverlapIntervals(intervals: number[][]): number {
+  if (intervals.length === 0) return 0;
+  intervals.sort((a, b) => a[1] - b[1]);
+
+  let kept = 1;
+  let lastEnd = intervals[0][1];
+
+  for (let i = 1; i < intervals.length; i++) {
+    if (intervals[i][0] >= lastEnd) {
+      kept++;
+      lastEnd = intervals[i][1];
+    }
+  }
+
+  return intervals.length - kept;
+}
+
+// eraseOverlapIntervals([[1,2],[2,3],[3,4],[1,3]])  → 1  (remove [1,3])
+// eraseOverlapIntervals([[1,2],[1,2],[1,2]])        → 2
+```
+
+<Callout title="Activity selection">
+  Sort by end, then keep every activity that does not clash with the last one
+  kept. Why is that optimal? Swap the first activity of any best schedule for
+  the one that ends earliest. Nothing new clashes, because it ends no later, so
+  the earliest-ending choice is always part of some best answer. Repeat the
+  argument for the rest.
+</Callout>
+
+## Meeting rooms
+
+Given a list of meeting times, decide whether one person can attend **every** meeting, meaning no two overlap. A meeting that ends at 10 does not clash with one that starts at 10.
+
+```ts
+function canAttendMeetings(intervals: number[][]): boolean {
+  intervals.sort((a, b) => a[0] - b[0]);
+
+  for (let i = 1; i < intervals.length; i++) {
+    if (intervals[i][0] < intervals[i - 1][1]) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+// canAttendMeetings([[0,30],[5,10],[15,20]])  → false
+// canAttendMeetings([[7,10],[2,4]])            → true
+```
+
+## Meeting rooms II
+
+Find the **fewest meeting rooms** needed. Use a sweep line: treat each start and each end as an event. At any moment, the number of meetings in progress is the number of rooms in use, so the answer is the largest that number ever gets.
+
+```ts
+function minMeetingRooms(intervals: number[][]): number {
+  const starts = intervals.map((i) => i[0]).sort((a, b) => a - b);
+  const ends = intervals.map((i) => i[1]).sort((a, b) => a - b);
+
+  let rooms = 0;
+  let maxRooms = 0;
+  let s = 0,
+    e = 0;
+
+  while (s < starts.length) {
+    if (starts[s] < ends[e]) {
+      rooms++;
+      maxRooms = Math.max(maxRooms, rooms);
+      s++;
+    } else {
+      rooms--;
+      e++;
+    }
+  }
+
+  return maxRooms;
+}
+
+// minMeetingRooms([[0,30],[5,10],[15,20]])  → 2
+// minMeetingRooms([[7,10],[2,4]])            → 1
+```
+
+<Callout title="Sweep line technique">
+  Picture a vertical line sweeping left to right across the timeline. Each start
+  adds 1 and each end subtracts 1, and the highest running total is the answer.
+  Sorting starts and ends separately takes O(n log n) time and O(n) space. That
+  matches a min-heap of end times but is simpler to write.
+</Callout>
+
+## Interval patterns summary
+
+### The sort-then-sweep template
+
+1. **Sort** by start (or by end, for activity selection).
+2. **Set up** the state you track, such as the current interval or a count.
+3. **Sweep** left to right, comparing each interval with that state.
+4. **Check for overlap:** `curr.start <= prev.end` means they overlap.
+5. **Merge:** set `prev.end = max(prev.end, curr.end)`.
+6. **No overlap:** push the current interval and move the state on to it.
+
+**When to sort by end instead:** when you want the largest set of non-overlapping intervals, as in activity selection or minimum removals.
+
+## Complexity summary
+
+| Problem                   | Time       | Space | Key idea                                 |
+| ------------------------- | ---------- | ----- | ---------------------------------------- |
+| Merge intervals           | O(n log n) | O(n)  | Sort by start, extend on overlap         |
+| Insert interval           | O(n)       | O(n)  | Split into before, overlapping and after |
+| Non-overlapping intervals | O(n log n) | O(1)  | Sort by end, activity selection          |
+| Meeting rooms             | O(n log n) | O(1)  | Sort by start, check neighbouring pairs  |
+| Meeting rooms II          | O(n log n) | O(n)  | Sweep line over sorted starts and ends   |
+
+## Try it: merge intervals
+
+Watch intervals on a number line merge one step at a time. Press **Merge Step** to process the next interval, or **Auto Merge** to play the whole run.
+
+<Widget widgetKey="dsa:intervals" />

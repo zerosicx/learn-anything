@@ -44,7 +44,9 @@ describe("chapter page", () => {
       screen.getByRole("heading", { level: 1, name: "Arrays & Hashing" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/how arrays sit in memory/i, { selector: "header p" }),
+      screen.getByText(/contiguous memory, index-based access/i, {
+        selector: "header p",
+      }),
     ).toBeInTheDocument();
   });
 

@@ -1,0 +1,266 @@
+---
+description: "Last in, first out: the data structure behind undo buttons, call stacks and bracket matching."
+---
+
+## What is a stack?
+
+A stack is a linear data structure that follows the **last in, first out (LIFO)** rule. The last element you add is the first one you remove, like a stack of plates at a buffet. You can only add to the top and take from the top.
+
+Stacks turn up all over computing:
+
+- **The function call stack:** each call pushes a frame and each return pops it
+- **Undo and redo:** each action pushes onto the undo stack; undoing pops it and pushes it onto the redo stack
+- **Browser history:** each page visit pushes and the back button pops
+- **Expression evaluation:** compilers use stacks to parse and evaluate expressions
+
+<Callout title="The LIFO contract">
+  A stack guarantees that the most recently added element is always the first
+  one out. That restriction is exactly what makes stacks good at problems with
+  nested or recursive structure.
+</Callout>
+
+## Stack operations
+
+| Operation      | Description                    | Time | Space |
+| -------------- | ------------------------------ | ---- | ----- |
+| push(item)     | Add item to the top            | O(1) | O(1)  |
+| pop()          | Remove and return top item     | O(1) | O(1)  |
+| peek() / top() | View top item without removing | O(1) | O(1)  |
+| isEmpty()      | Check if stack has no elements | O(1) | O(1)  |
+| size()         | Return number of elements      | O(1) | O(1)  |
+
+## Implementing a stack in TypeScript
+
+### Array-based stack
+
+The simplest approach is a JavaScript array where you only touch the end. `push` and `pop` already work on the end of an array in amortised O(1) time.
+
+```ts
+class Stack<T> {
+  private items: T[] = [];
+
+  push(item: T): void {
+    this.items.push(item);
+  }
+
+  pop(): T | undefined {
+    return this.items.pop();
+  }
+
+  peek(): T | undefined {
+    return this.items[this.items.length - 1];
+  }
+
+  isEmpty(): boolean {
+    return this.items.length === 0;
+  }
+
+  get size(): number {
+    return this.items.length;
+  }
+}
+```
+
+### Linked-list-based stack
+
+This version avoids array resizing altogether. Each node points to the one below it, and push and pop always work on the head, so every operation is O(1) with no amortisation.
+
+```ts
+interface StackNode<T> {
+  value: T;
+  next: StackNode<T> | null;
+}
+
+class LinkedStack<T> {
+  private head: StackNode<T> | null = null;
+  private _size = 0;
+
+  push(value: T): void {
+    this.head = { value, next: this.head };
+    this._size++;
+  }
+
+  pop(): T | undefined {
+    if (!this.head) return undefined;
+    const value = this.head.value;
+    this.head = this.head.next;
+    this._size--;
+    return value;
+  }
+
+  peek(): T | undefined {
+    return this.head?.value;
+  }
+
+  isEmpty(): boolean {
+    return this.head === null;
+  }
+
+  get size(): number {
+    return this._size;
+  }
+}
+```
+
+<Callout title="Which implementation to choose?">
+  In practice the array-based stack is almost always faster because of CPU cache
+  locality: reading contiguous memory is much cheaper than chasing pointers.
+  Reach for the linked version only when you need a strict O(1) bound on every
+  single operation, which is rare in interviews.
+</Callout>
+
+## Valid parentheses
+
+This is the classic stack problem. Given a string of brackets such as `()[]{}`, decide whether every opening bracket is closed by the matching bracket in the right order. The stack keeps track of the nesting for you.
+
+```ts
+function isValid(s: string): boolean {
+  const stack: string[] = [];
+  const pairs: Record<string, string> = {
+    ")": "(",
+    "]": "[",
+    "}": "{",
+  };
+
+  for (const ch of s) {
+    if (ch in pairs) {
+      // Closing bracket: must match the top of stack
+      if (stack.pop() !== pairs[ch]) return false;
+    } else {
+      // Opening bracket: push onto stack
+      stack.push(ch);
+    }
+  }
+
+  return stack.length === 0;
+}
+
+// isValid("({[]})") → true
+// isValid("([)]")  → false
+// isValid("{[]")   → false (unclosed)
+```
+
+## Min stack
+
+Design a stack that supports `push`, `pop`, `top` and fetching the minimum element, all in O(1) time. The trick is a second stack that records the minimum at each level.
+
+Why does this work? Every push also pushes the current minimum, which is the smaller of the new value and the previous minimum. Every pop removes from both stacks together, so the top of the min stack is always the minimum of what is left.
+
+```ts
+class MinStack {
+  private stack: number[] = [];
+  private mins: number[] = [];
+
+  push(val: number): void {
+    this.stack.push(val);
+    const currentMin =
+      this.mins.length === 0
+        ? val
+        : Math.min(val, this.mins[this.mins.length - 1]);
+    this.mins.push(currentMin);
+  }
+
+  pop(): void {
+    this.stack.pop();
+    this.mins.pop();
+  }
+
+  top(): number {
+    return this.stack[this.stack.length - 1];
+  }
+
+  getMin(): number {
+    return this.mins[this.mins.length - 1];
+  }
+}
+
+// const ms = new MinStack();
+// ms.push(-2); ms.push(0); ms.push(-3);
+// ms.getMin(); → -3
+// ms.pop();
+// ms.top();    → 0
+// ms.getMin(); → -2
+```
+
+<Callout title="Space trade-off">
+  The min stack costs O(n) extra space. That is the price of an O(1) `getMin`;
+  without it, `getMin` would have to scan the whole stack in O(n).
+</Callout>
+
+## Monotonic stack
+
+A monotonic stack keeps its elements in sorted order, either increasing or decreasing. When a new element would break the order, you pop until the order holds again. This solves "next greater element" and "next smaller element" problems in O(n).
+
+### Next greater element
+
+For each element in an array, find the first element to its right that is larger. Brute force scans right from every element, which is O(n²). A decreasing monotonic stack does it in a single pass, and each index is pushed and popped at most once.
+
+```ts
+function nextGreaterElement(nums: number[]): number[] {
+  const result: number[] = new Array(nums.length).fill(-1);
+  const stack: number[] = []; // stores indices
+
+  for (let i = 0; i < nums.length; i++) {
+    // Pop all indices whose values are smaller than current
+    while (stack.length > 0 && nums[stack[stack.length - 1]] < nums[i]) {
+      const idx = stack.pop()!;
+      result[idx] = nums[i];
+    }
+    stack.push(i);
+  }
+
+  return result;
+}
+
+// nextGreaterElement([2, 1, 2, 4, 3])
+// → [4, 2, 4, -1, -1]
+// For 2: next greater is 4
+// For 1: next greater is 2
+// For the last 3: nothing greater, so -1
+```
+
+## Evaluate Reverse Polish Notation
+
+Reverse Polish Notation (RPN) puts operators after their operands, so `3 4 + 2 ×` means `(3 + 4) × 2 = 14`. A stack makes evaluation simple: push numbers, and when you reach an operator, pop two operands, apply it and push the result.
+
+```ts
+function evalRPN(tokens: string[]): number {
+  const stack: number[] = [];
+  const ops: Record<string, (a: number, b: number) => number> = {
+    "+": (a, b) => a + b,
+    "-": (a, b) => a - b,
+    "*": (a, b) => a * b,
+    "/": (a, b) => Math.trunc(a / b),
+  };
+
+  for (const token of tokens) {
+    if (token in ops) {
+      const b = stack.pop()!;
+      const a = stack.pop()!;
+      stack.push(ops[token](a, b));
+    } else {
+      stack.push(parseInt(token));
+    }
+  }
+
+  return stack[0];
+}
+
+// evalRPN(["2","1","+","3","*"]) → 9
+// Evaluation: (2 + 1) * 3 = 9
+
+// evalRPN(["4","13","5","/","+"]) → 6
+// Evaluation: 4 + (13 / 5) = 4 + 2 = 6
+```
+
+<Callout title="Why Math.trunc?">
+  The problem says integer division truncates towards zero. `Math.trunc(-7 / 2)`
+  gives `-3`, which is right, while `Math.floor(-7 / 2)` gives `-4` because it
+  rounds towards negative infinity.
+</Callout>
+
+## Try it: stack operations
+
+Push numbers and watch the stack grow upwards, then pop to take them off the top. Last pushed, first popped.
+
+<Widget widgetKey="dsa:stack" />

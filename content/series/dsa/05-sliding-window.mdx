@@ -1,0 +1,447 @@
+---
+description: "Process contiguous subarrays and substrings by keeping a window that moves across the data."
+---
+
+## The sliding window technique
+
+Many problems ask you to find or compute something over **contiguous subarrays** or **substrings**. Brute force checks every possible subarray, which is O(n²) or worse. A sliding window gets this down to O(n) by keeping a window that moves across the data and reusing the work from its previous position.
+
+When the window moves one place to the right, you add one new element and remove one old one. There is no need to recompute from scratch.
+
+<Callout title="When to use sliding window">
+  The problem is about a contiguous run (a subarray or substring), and you need
+  the maximum, minimum, longest, shortest or a count that satisfies some
+  condition. If the answer has to be contiguous, a sliding window is probably
+  the right pattern.
+</Callout>
+
+### Fixed vs variable window
+
+There are two kinds of sliding window:
+
+- **Fixed-size window:** the length is given, as in "find the largest sum of k consecutive elements". You slide a window of exactly k elements across the array.
+- **Variable-size window:** the window grows and shrinks to satisfy a condition, as in "find the shortest subarray with a sum of at least target". You push the right edge out to take in more, then pull the left edge in to find the best answer.
+
+## Fixed-size window
+
+The simplest version: find the largest sum of any subarray of exactly `k` elements. Rather than summing k elements for every starting position, which is O(nk), keep a running sum and update it as the window slides.
+
+```ts
+function maxSumSubarray(nums: number[], k: number): number {
+  if (nums.length < k) return 0;
+
+  // Build the first window
+  let windowSum = 0;
+  for (let i = 0; i < k; i++) {
+    windowSum += nums[i];
+  }
+
+  let maxSum = windowSum;
+
+  // Slide: add the next element, remove the leftmost
+  for (let i = k; i < nums.length; i++) {
+    windowSum += nums[i] - nums[i - k];
+    maxSum = Math.max(maxSum, windowSum);
+  }
+
+  return maxSum;
+}
+
+// maxSumSubarray([2, 1, 5, 1, 3, 2], 3) → 9 (subarray [5, 1, 3])
+```
+
+Each step does O(1) work, one addition and one subtraction, so the whole pass is O(n).
+
+<Figure>
+  <svg
+    className="mx-auto h-auto max-w-full fill-foreground"
+    viewBox="0 0 620 200"
+    width="620"
+    role="img"
+    aria-label="The array 2, 1, 5, 1, 3, 2 with a window of three sliding right; the window sums are 8, 7, 9 (the maximum) and 6"
+  >
+    <g className="font-mono" fontSize="13" textAnchor="middle">
+      <rect
+        className="fill-card stroke-foreground"
+        x="60"
+        y="60"
+        width="50"
+        height="40"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text x="85" y="85">
+        {"2"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="115"
+        y="60"
+        width="50"
+        height="40"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text x="140" y="85">
+        {"1"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="170"
+        y="60"
+        width="50"
+        height="40"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text x="195" y="85">
+        {"5"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="225"
+        y="60"
+        width="50"
+        height="40"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text x="250" y="85">
+        {"1"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="280"
+        y="60"
+        width="50"
+        height="40"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text x="305" y="85">
+        {"3"}
+      </text>
+      <rect
+        className="fill-card stroke-foreground"
+        x="335"
+        y="60"
+        width="50"
+        height="40"
+        rx="4"
+        strokeWidth="1"
+      />
+      <text x="360" y="85">
+        {"2"}
+      </text>
+      <rect
+        className="stroke-primary"
+        x="58"
+        y="58"
+        width="164"
+        height="44"
+        rx="6"
+        fill="none"
+        strokeWidth="2"
+        strokeDasharray="6,3"
+        opacity="0.4"
+      />
+      <text className="fill-primary font-sans" x="140" y="50" fontSize="10">
+        {"sum = 8"}
+      </text>
+      <rect
+        className="stroke-primary"
+        x="113"
+        y="58"
+        width="164"
+        height="44"
+        rx="6"
+        fill="none"
+        strokeWidth="2"
+        strokeDasharray="6,3"
+        opacity="0.6"
+      />
+      <text className="fill-primary font-sans" x="195" y="125" fontSize="10">
+        {"sum = 7"}
+      </text>
+      <rect
+        className="stroke-primary"
+        x="168"
+        y="58"
+        width="164"
+        height="44"
+        rx="6"
+        fill="none"
+        strokeWidth="2.5"
+        opacity="0.85"
+      />
+      <text
+        className="fill-emerald-600 dark:fill-emerald-400 font-sans"
+        x="250"
+        y="50"
+        fontSize="10"
+        fontWeight="700"
+      >
+        {"sum = 9 ✓ max"}
+      </text>
+      <rect
+        className="stroke-primary"
+        x="223"
+        y="58"
+        width="164"
+        height="44"
+        rx="6"
+        fill="none"
+        strokeWidth="2"
+        strokeDasharray="6,3"
+        opacity="0.4"
+      />
+      <text className="fill-primary font-sans" x="305" y="125" fontSize="10">
+        {"sum = 6"}
+      </text>
+      <line
+        className="stroke-muted-foreground"
+        x1="80"
+        y1="160"
+        x2="380"
+        y2="160"
+        strokeWidth="1.5"
+        markerEnd="url(#c05-1-arrowSW)"
+      />
+      <text
+        className="font-sans fill-muted-foreground"
+        x="230"
+        y="180"
+        fontSize="11"
+      >
+        {"window slides right →"}
+      </text>
+      <defs>
+        <marker
+          id="c05-1-arrowSW"
+          viewBox="0 0 10 10"
+          refX="10"
+          refY="5"
+          markerWidth="6"
+          markerHeight="6"
+          orient="auto"
+        >
+          <path className="fill-muted-foreground" d="M0,0 L10,5 L0,10 Z" />
+        </marker>
+      </defs>
+    </g>
+  </svg>
+</Figure>
+
+## Variable-size window
+
+When the size is not fixed, the window expands and contracts as it goes. The general template looks like this:
+
+### Variable window template
+
+```ts
+function variableWindow(input: string | number[]): number {
+  let left = 0;
+  let result = 0;  // or Infinity, depending on min/max
+
+  for (let right = 0; right < input.length; right++) {
+    // 1. Expand: add input[right] to window state
+
+    // 2. Contract: while window is invalid, shrink from left
+    while (/* window is invalid */) {
+      // Remove input[left] from window state
+      left++;
+    }
+
+    // 3. Update result with current valid window
+    result = Math.max(result, right - left + 1);
+  }
+
+  return result;
+}
+```
+
+The outer loop moves `right` forward. The inner `while` shrinks the window by advancing `left` until the window is valid again. Despite the nested loop, each element is added once and removed at most once, so the total work is O(n).
+
+## Longest substring without repeating characters
+
+Given a string, find the length of the longest substring with no repeated characters. This is the classic variable-window problem: expand right to take in new characters, and move left past the earlier copy whenever a duplicate enters the window.
+
+```ts
+function lengthOfLongestSubstring(s: string): number {
+  const seen = new Map<string, number>(); // char → most recent index
+  let left = 0;
+  let maxLen = 0;
+
+  for (let right = 0; right < s.length; right++) {
+    const char = s[right];
+
+    // If char was seen and is within current window, jump left past it
+    if (seen.has(char) && seen.get(char)! >= left) {
+      left = seen.get(char)! + 1;
+    }
+
+    seen.set(char, right);
+    maxLen = Math.max(maxLen, right - left + 1);
+  }
+
+  return maxLen;
+}
+
+// lengthOfLongestSubstring("abcabcbb") → 3 ("abc")
+// lengthOfLongestSubstring("bbbbb")    → 1 ("b")
+// lengthOfLongestSubstring("pwwkew")   → 3 ("wke")
+```
+
+<Callout title="Why a Map instead of a Set?">
+  A Set only tells you *whether* a character is in the window. A Map that stores
+  each character's *last index* lets you jump `left` straight past the
+  duplicate, instead of removing characters one at a time in an inner loop. Both
+  versions are O(n); the Map version just does less work.
+</Callout>
+
+## Minimum window substring
+
+Given strings `s` and `t`, find the shortest substring of `s` that contains every character of `t`, duplicates included. It is one of the harder sliding window problems because you have to track _how many_ of each character you have, not just whether it is there.
+
+### Strategy
+
+1. Build a frequency map of `t`.
+2. Expand the window to the right, counting each character. When the window holds as many of a character as `t` needs, that character is satisfied.
+3. Once every character is satisfied, contract from the left to find the shortest valid window.
+4. When contracting leaves a character short, stop and expand again.
+
+```ts
+function minWindow(s: string, t: string): string {
+  if (t.length > s.length) return "";
+
+  const need = new Map<string, number>();
+  for (const c of t) {
+    need.set(c, (need.get(c) ?? 0) + 1);
+  }
+
+  let required = need.size; // distinct chars we still need
+  let formed = 0; // distinct chars fully satisfied
+  const windowCounts = new Map<string, number>();
+
+  let left = 0;
+  let minLen = Infinity;
+  let minStart = 0;
+
+  for (let right = 0; right < s.length; right++) {
+    const char = s[right];
+    windowCounts.set(char, (windowCounts.get(char) ?? 0) + 1);
+
+    if (need.has(char) && windowCounts.get(char) === need.get(char)) {
+      formed++;
+    }
+
+    // Contract from the left while window is valid
+    while (formed === required) {
+      const windowLen = right - left + 1;
+      if (windowLen < minLen) {
+        minLen = windowLen;
+        minStart = left;
+      }
+
+      const leftChar = s[left];
+      windowCounts.set(leftChar, windowCounts.get(leftChar)! - 1);
+      if (
+        need.has(leftChar) &&
+        windowCounts.get(leftChar)! < need.get(leftChar)!
+      ) {
+        formed--;
+      }
+      left++;
+    }
+  }
+
+  return minLen === Infinity ? "" : s.slice(minStart, minStart + minLen);
+}
+
+// minWindow("ADOBECODEBANC", "ABC") → "BANC"
+```
+
+<Callout title='The "formed vs required" trick'>
+  Comparing the two frequency maps on every step would cost O(|t|) each time.
+  Instead, track how many *distinct* characters are fully satisfied. Updating
+  that count is O(1) per character.
+</Callout>
+
+## Permutation in string
+
+Given strings `s1` and `s2`, return true if `s2` contains a **permutation** of `s1`. A permutation is any rearrangement, so the real question is whether `s2` has a substring with exactly the same character counts as `s1`.
+
+That makes it a fixed-size window of `s1.length` characters, with frequency matching. The code assumes lowercase English letters.
+
+```ts
+function checkInclusion(s1: string, s2: string): boolean {
+  if (s1.length > s2.length) return false;
+
+  const k = s1.length;
+  const s1Freq = new Array(26).fill(0);
+  const winFreq = new Array(26).fill(0);
+
+  const idx = (c: string) => c.charCodeAt(0) - 97;
+
+  // Build frequency for s1 and the first window in s2
+  for (let i = 0; i < k; i++) {
+    s1Freq[idx(s1[i])]++;
+    winFreq[idx(s2[i])]++;
+  }
+
+  let matches = 0;
+  for (let i = 0; i < 26; i++) {
+    if (s1Freq[i] === winFreq[i]) matches++;
+  }
+
+  for (let right = k; right < s2.length; right++) {
+    if (matches === 26) return true;
+
+    // Add new right character
+    const rIdx = idx(s2[right]);
+    winFreq[rIdx]++;
+    if (winFreq[rIdx] === s1Freq[rIdx]) matches++;
+    else if (winFreq[rIdx] === s1Freq[rIdx] + 1) matches--;
+
+    // Remove leftmost character of previous window
+    const lIdx = idx(s2[right - k]);
+    winFreq[lIdx]--;
+    if (winFreq[lIdx] === s1Freq[lIdx]) matches++;
+    else if (winFreq[lIdx] === s1Freq[lIdx] - 1) matches--;
+  }
+
+  return matches === 26;
+}
+
+// checkInclusion("ab", "eidbaooo") → true ("ba" is a permutation of "ab")
+// checkInclusion("ab", "eidboaoo") → false
+```
+
+<Callout title="The matches counter">
+  Rather than comparing all 26 counts on every step, keep a `matches` counter of
+  how many letters have the same count in `s1` and in the current window. When
+  `matches === 26`, every count agrees and the window is a permutation.
+</Callout>
+
+## Complexity summary
+
+| Problem                     | Time     | Space        | Window Type |
+| --------------------------- | -------- | ------------ | ----------- |
+| Max Sum Subarray (size k)   | O(n)     | O(1)         | Fixed       |
+| Longest Substring No Repeat | O(n)     | O(min(n, m)) | Variable    |
+| Minimum Window Substring    | O(n + m) | O(n + m)     | Variable    |
+| Permutation in String       | O(n)     | O(1)         | Fixed       |
+
+Here n is the length of the string being scanned. For Longest Substring, m is the size of the character set; for Minimum Window, m is the length of `t`.
+
+<Callout title="Why sliding window is O(n)">
+  Each element is handled at most twice: once when `right` adds it and once when
+  `left` removes it. Two passes over n elements is still O(n). The nested
+  `while` looks expensive, but it never starts again from the beginning.
+</Callout>
+
+## Try it: sliding window
+
+Move a window across an array. Slide, expand or contract it with the buttons; the highlighted cells are the current window and the running sum updates as you go.
+
+<Widget widgetKey="dsa:sliding-window" />
