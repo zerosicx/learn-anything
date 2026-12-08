@@ -9,9 +9,6 @@ import { cn } from "@/lib/utils";
 import type { QuizData } from "./quiz-data";
 import { LETTERS, progressPercent, type Letter } from "./quiz-model";
 
-const PRESS =
-  "transition-transform active:scale-[0.97] motion-reduce:transition-none";
-
 interface QuizQuestionProps {
   question: QuizData["questions"][number];
   index: number;
@@ -125,19 +122,13 @@ export function QuizQuestion({
         <Button
           variant="ghost"
           size="sm"
-          className={PRESS}
           disabled={index === 0}
           onClick={onBack}
         >
           <ArrowLeft className="size-4" aria-hidden />
           Back
         </Button>
-        <Button
-          size="sm"
-          className={PRESS}
-          disabled={selected === undefined}
-          onClick={onNext}
-        >
+        <Button size="sm" disabled={selected === undefined} onClick={onNext}>
           {isLast ? "See results" : "Next"}
           <ArrowRight className="size-4" aria-hidden />
         </Button>

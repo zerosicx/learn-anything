@@ -16,9 +16,6 @@ import {
   type TwoPointersModel,
 } from "./two-pointers-model";
 
-const PRESS =
-  "transition-transform active:scale-[0.97] motion-reduce:transition-none";
-
 function pointerLabel(model: TwoPointersModel, index: number): string {
   if (index === model.left && index === model.right) return "L·R";
   if (index === model.left) return "L";
@@ -98,7 +95,6 @@ export default function TwoPointersWidget(): ReactNode {
       </label>
       <Button
         size="sm"
-        className={PRESS}
         disabled={finished}
         onClick={() => setModel(stepTwoPointers)}
       >
@@ -107,7 +103,6 @@ export default function TwoPointersWidget(): ReactNode {
       <Button
         size="sm"
         variant="ghost"
-        className={PRESS}
         aria-label="Reset"
         onClick={() => setModel(resetTwoPointers(parseTarget(target)))}
       >

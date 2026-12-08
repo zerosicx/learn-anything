@@ -14,8 +14,6 @@ import {
   type TraversalType,
 } from "./tree-model";
 
-const PRESS =
-  "transition-transform active:scale-[0.97] motion-reduce:transition-none";
 const STEP_MS = 600;
 
 const POSITIONS: Record<number, { x: number; y: number }> = {
@@ -184,19 +182,12 @@ export default function TreeWidget(): ReactNode {
           key={type}
           size="sm"
           variant={type === "inorder" ? "default" : "outline"}
-          className={PRESS}
           onClick={() => runTraversal(type)}
         >
           {TRAVERSAL_LABELS[type]}
         </Button>
       ))}
-      <Button
-        size="sm"
-        variant="ghost"
-        className={PRESS}
-        aria-label="Reset"
-        onClick={reset}
-      >
+      <Button size="sm" variant="ghost" aria-label="Reset" onClick={reset}>
         <RotateCcw className="size-4" aria-hidden />
       </Button>
     </>

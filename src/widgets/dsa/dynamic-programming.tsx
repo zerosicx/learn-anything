@@ -17,8 +17,6 @@ import {
 } from "./dynamic-programming-model";
 import { FibTree, MemoTable } from "./dynamic-programming-view";
 
-const PRESS =
-  "transition-transform active:scale-[0.97] motion-reduce:transition-none";
 const STEP_MS = 700;
 
 function prefersReducedMotion(): boolean {
@@ -59,13 +57,12 @@ function Controls(props: ControlProps): ReactNode {
           ))}
         </select>
       </label>
-      <Button size="sm" className={PRESS} onClick={props.onRun}>
+      <Button size="sm" onClick={props.onRun}>
         Run Memoised
       </Button>
       <Button
         size="sm"
         variant="outline"
-        className={PRESS}
         disabled={!props.hasRun || props.atEnd || props.playing}
         onClick={props.onStep}
       >
@@ -74,7 +71,6 @@ function Controls(props: ControlProps): ReactNode {
       <Button
         size="sm"
         variant="outline"
-        className={PRESS}
         disabled={!props.hasRun || props.atEnd}
         onClick={props.onAuto}
       >
@@ -83,7 +79,6 @@ function Controls(props: ControlProps): ReactNode {
       <Button
         size="sm"
         variant="ghost"
-        className={PRESS}
         aria-label="Reset"
         onClick={props.onReset}
       >

@@ -79,9 +79,17 @@ jobs:
         run: test -f out/index.html && test -f out/404.html && test -f out/.nojekyll
 
   e2e:
+    name: e2e (${{ matrix.deploy-target || 'root' }})
     needs: build
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # "github-pages" serves the export under /learn-anything, as deployed.
+        deploy-target: ["", github-pages]
+    env:
+      DEPLOY_TARGET: ${{ matrix.deploy-target }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -92,5 +100,5 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Install Playwright browser
         run: pnpm exec playwright install --with-deps chromium
-      - name: Run Playwright smoke suite
+      - name: Run Playwright suite
         run: pnpm test:e2e

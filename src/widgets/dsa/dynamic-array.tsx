@@ -17,9 +17,6 @@ import {
   type ArrayModel,
 } from "./dynamic-array-model";
 
-const PRESS =
-  "transition-transform active:scale-[0.97] motion-reduce:transition-none";
-
 function Cells({ model }: { model: ArrayModel }): ReactNode {
   if (model.values.length === 0) {
     return (
@@ -80,21 +77,15 @@ export default function DynamicArrayWidget(): ReactNode {
         aria-label="Value to push"
         className="h-9 w-16 rounded-lg border border-input bg-background px-2 text-center font-mono text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       />
-      <Button size="sm" className={PRESS} onClick={handlePush}>
+      <Button size="sm" onClick={handlePush}>
         Push
       </Button>
-      <Button
-        size="sm"
-        variant="outline"
-        className={PRESS}
-        onClick={() => setModel(popValue)}
-      >
+      <Button size="sm" variant="outline" onClick={() => setModel(popValue)}>
         Pop
       </Button>
       <Button
         size="sm"
         variant="ghost"
-        className={PRESS}
         aria-label="Reset"
         onClick={handleReset}
       >

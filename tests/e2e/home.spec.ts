@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("home leads with the hero and links into browse", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await expect(
     page.getByRole("heading", {
       level: 1,
@@ -18,7 +18,7 @@ test("home leads with the hero and links into browse", async ({ page }) => {
 test("the hero array demo is live and links to its lesson", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   const demo = page.getByRole("region", { name: "How does an array grow?" });
   await expect(demo.getByText(/^Length 5/)).toBeVisible();
   await demo.getByRole("button", { name: "Push" }).click();
@@ -30,7 +30,7 @@ test("the hero array demo is live and links to its lesson", async ({
 });
 
 test("header nav reaches about and marks it current", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   const nav = page.getByRole("navigation", { name: "Primary" });
   await nav.getByRole("link", { name: "About" }).click();
   await expect(page).toHaveURL(/\/about\/$/);
@@ -42,7 +42,7 @@ test("header nav reaches about and marks it current", async ({ page }) => {
 
 test("theme toggle switches to dark mode", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Toggle theme" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
 });

@@ -79,7 +79,11 @@ export const mdxComponents = {
   ),
   hr: () => <hr className="my-12 border-border" />,
   table: (props: ComponentProps<"table">) => (
-    <div className="my-8 overflow-x-auto rounded-xl border border-border">
+    <div
+      // Focusable so keyboard users can scroll a table wider than the screen.
+      tabIndex={0}
+      className="my-8 overflow-x-auto rounded-xl border border-border outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
       <table {...props} className="w-full border-collapse text-sm" />
     </div>
   ),

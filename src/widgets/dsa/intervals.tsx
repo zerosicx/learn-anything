@@ -15,8 +15,6 @@ import {
   type MergeStep,
 } from "./intervals-model";
 
-const PRESS =
-  "transition-transform active:scale-[0.97] motion-reduce:transition-none";
 const STEP_MS = 900;
 const PAD_LEFT = 40;
 const SCALE = 28;
@@ -223,13 +221,12 @@ export default function IntervalsWidget(): ReactNode {
       description="Sort by start, then sweep left to right: each interval either extends the current run or opens a new one."
       controls={
         <>
-          <Button size="sm" className={PRESS} onClick={regenerate}>
+          <Button size="sm" onClick={regenerate}>
             New Intervals
           </Button>
           <Button
             size="sm"
             variant="outline"
-            className={PRESS}
             disabled={atEnd || playing}
             onClick={() => setStepIdx((i) => Math.min(i + 1, steps.length))}
           >
@@ -238,7 +235,6 @@ export default function IntervalsWidget(): ReactNode {
           <Button
             size="sm"
             variant="outline"
-            className={PRESS}
             disabled={atEnd}
             onClick={autoMerge}
           >

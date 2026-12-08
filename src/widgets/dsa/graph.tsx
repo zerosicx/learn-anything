@@ -16,8 +16,6 @@ import {
   type TraversalKind,
 } from "./graph-model";
 
-const PRESS =
-  "transition-transform active:scale-[0.97] motion-reduce:transition-none";
 const STEP_MS = 650;
 const NODE_R = 22;
 
@@ -229,19 +227,12 @@ export default function GraphWidget(): ReactNode {
           key={k}
           size="sm"
           variant={k === "dfs" ? "default" : "outline"}
-          className={PRESS}
           onClick={() => run(k)}
         >
           {TRAVERSAL_LABELS[k]}
         </Button>
       ))}
-      <Button
-        size="sm"
-        variant="ghost"
-        className={PRESS}
-        aria-label="Reset"
-        onClick={reset}
-      >
+      <Button size="sm" variant="ghost" aria-label="Reset" onClick={reset}>
         <RotateCcw className="size-4" aria-hidden />
       </Button>
     </>

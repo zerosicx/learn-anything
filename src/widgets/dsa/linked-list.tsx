@@ -19,9 +19,6 @@ import {
   type LinkedListModel,
 } from "./linked-list-model";
 
-const PRESS =
-  "transition-transform active:scale-[0.97] motion-reduce:transition-none";
-
 function Nodes({ model }: { model: LinkedListModel }): ReactNode {
   if (model.nodes.length === 0) {
     return (
@@ -89,7 +86,6 @@ export default function LinkedListWidget(): ReactNode {
       />
       <Button
         size="sm"
-        className={PRESS}
         onClick={() => setModel((current) => appendNode(current, value()))}
       >
         Append
@@ -97,7 +93,6 @@ export default function LinkedListWidget(): ReactNode {
       <Button
         size="sm"
         variant="outline"
-        className={PRESS}
         onClick={() => setModel((current) => prependNode(current, value()))}
       >
         Prepend
@@ -105,7 +100,6 @@ export default function LinkedListWidget(): ReactNode {
       <Button
         size="sm"
         variant="outline"
-        className={PRESS}
         onClick={() => setModel((current) => deleteNode(current, value()))}
       >
         Delete
@@ -113,7 +107,6 @@ export default function LinkedListWidget(): ReactNode {
       <Button
         size="sm"
         variant="ghost"
-        className={PRESS}
         aria-label="Reset"
         onClick={() => setModel(resetLinkedList())}
       >
