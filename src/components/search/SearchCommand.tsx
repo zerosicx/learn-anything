@@ -92,15 +92,17 @@ export function SearchCommand({
         type="button"
         onClick={() => changeOpen(true)}
         onPointerEnter={ensureIndex}
-        aria-label="Search"
         className={cn(
           "inline-flex h-9 items-center gap-2 rounded-md border bg-background px-3 text-sm text-muted-foreground shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
           className,
         )}
       >
         <Search className="size-4" aria-hidden />
-        <span className="hidden sm:inline">Search</span>
-        <kbd className="hidden rounded border bg-muted px-1.5 font-mono text-xs sm:inline">
+        <span className="sr-only sm:not-sr-only">Search</span>
+        <kbd
+          aria-hidden
+          className="hidden rounded border bg-muted px-1.5 font-mono text-xs sm:inline"
+        >
           ⌘K
         </kbd>
       </button>

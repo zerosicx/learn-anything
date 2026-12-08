@@ -5,9 +5,3 @@ coverage
 playwright-report
 test-results
 pnpm-lock.yaml
-
-# Legacy static site (migrated in later packages — leave untouched)
-index.html
-food/
-pages/
-swe/

@@ -57,11 +57,7 @@ function Intro({
       <p className="text-xs text-muted-foreground">
         {`${String(total)} questions · about 2 minutes`}
       </p>
-      <Button
-        size="sm"
-        className="transition-transform active:scale-[0.97] motion-reduce:transition-none"
-        onClick={onBegin}
-      >
+      <Button size="sm" onClick={onBegin}>
         Begin assessment
         <ArrowRight className="size-4" aria-hidden />
       </Button>

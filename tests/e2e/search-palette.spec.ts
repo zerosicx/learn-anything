@@ -1,7 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { axeViolations } from "./axe";
+
 const SHOTS = process.env.SEARCH_SHOTS;
-const PAGE = "/";
+const PAGE = "./";
 
 async function shot(page: Page, name: string): Promise<void> {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` });
@@ -19,6 +21,7 @@ test.describe("search palette", () => {
     await expect(
       page.getByRole("option", { name: /work-style/i }),
     ).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
     await shot(page, "02-query-results-light");
   });
 
@@ -72,6 +75,7 @@ test.describe("search palette", () => {
     await page.getByPlaceholder(/search articles/i).fill("road");
     await expect(page.getByRole("option").first()).toBeVisible();
     await expect(page.locator("html")).toHaveClass(/dark/);
+    expect(await axeViolations(page)).toEqual([]);
     await shot(page, "06-results-dark");
   });
 });

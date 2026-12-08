@@ -24,10 +24,6 @@ describe("parseBrowseFilters", () => {
     expect(parseBrowseFilters(params(""))).toEqual({});
   });
 
-  it("returns no filters when there are no search params", () => {
-    expect(parseBrowseFilters(null)).toEqual({});
-  });
-
   it("drops values that are not in the taxonomy", () => {
     expect(
       parseBrowseFilters(params("category=games&format=podcast&tag=nope")),

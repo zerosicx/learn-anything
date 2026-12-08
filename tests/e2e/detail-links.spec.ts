@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const LISTINGS = [
-  { path: "/", list: "Latest" },
-  { path: "/browse/", list: "Results" },
+  { path: "./", list: "Latest" },
+  { path: "browse/", list: "Results" },
 ];
 
 /** Records every failed response, including the prefetches `next/link` fires. */

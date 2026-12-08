@@ -77,12 +77,7 @@ export function QuizResultView({
       />
 
       <div>
-        <Button
-          variant="outline"
-          size="sm"
-          className="transition-transform active:scale-[0.97] motion-reduce:transition-none"
-          onClick={onRetake}
-        >
+        <Button variant="outline" size="sm" onClick={onRetake}>
           <RotateCcw className="size-4" aria-hidden />
           Retake assessment
         </Button>

@@ -16,9 +16,6 @@ import {
   type BinarySearchModel,
 } from "./binary-search-model";
 
-const PRESS =
-  "transition-transform active:scale-[0.97] motion-reduce:transition-none";
-
 function boundLabel(model: BinarySearchModel, index: number): string {
   if (model.found && index === model.mid) return "found";
   if (model.done) return "";
@@ -98,7 +95,6 @@ export default function BinarySearchWidget(): ReactNode {
       </label>
       <Button
         size="sm"
-        className={PRESS}
         disabled={finished}
         onClick={() => setModel(stepBinarySearch)}
       >
@@ -107,7 +103,6 @@ export default function BinarySearchWidget(): ReactNode {
       <Button
         size="sm"
         variant="ghost"
-        className={PRESS}
         aria-label="Reset"
         onClick={() => setModel(resetBinarySearch(parseTarget(target)))}
       >

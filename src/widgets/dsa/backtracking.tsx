@@ -16,8 +16,6 @@ import {
   type DecisionNode,
 } from "./backtracking-model";
 
-const PRESS =
-  "transition-transform active:scale-[0.97] motion-reduce:transition-none";
 const STEP_MS = 600;
 const PAD_X = 62;
 const PAD_Y = 62;
@@ -149,13 +147,12 @@ interface ControlProps {
 function Controls(props: ControlProps): ReactNode {
   return (
     <>
-      <Button size="sm" className={PRESS} onClick={props.onGenerate}>
+      <Button size="sm" onClick={props.onGenerate}>
         Generate
       </Button>
       <Button
         size="sm"
         variant="outline"
-        className={PRESS}
         disabled={!props.hasSteps || props.atEnd || props.playing}
         onClick={props.onStep}
       >
@@ -164,7 +161,6 @@ function Controls(props: ControlProps): ReactNode {
       <Button
         size="sm"
         variant="outline"
-        className={PRESS}
         disabled={!props.hasSteps || props.atEnd}
         onClick={props.onAuto}
       >
@@ -173,7 +169,6 @@ function Controls(props: ControlProps): ReactNode {
       <Button
         size="sm"
         variant="ghost"
-        className={PRESS}
         aria-label="Reset"
         onClick={props.onReset}
       >

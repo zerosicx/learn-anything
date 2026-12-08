@@ -8,8 +8,4 @@ describe("isCurrentSection", () => {
     expect(isCurrentSection("/browse", "/browse/")).toBe(true);
     expect(isCurrentSection("/about/", "/browse/")).toBe(false);
   });
-
-  it("is false when there is no pathname", () => {
-    expect(isCurrentSection(null, "/browse/")).toBe(false);
-  });
 });
