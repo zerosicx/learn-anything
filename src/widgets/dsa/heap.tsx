@@ -15,8 +15,6 @@ import {
   type HeapFrame,
 } from "./heap-model";
 
-const PRESS =
-  "transition-transform active:scale-[0.97] motion-reduce:transition-none";
 const STEP_MS = 480;
 const WIDTH = 600;
 
@@ -157,7 +155,6 @@ export default function HeapWidget(): ReactNode {
     <>
       <Button
         size="sm"
-        className={PRESS}
         disabled={animating}
         onClick={() =>
           play(insertFrames(heap, Math.floor(Math.random() * 50) + 1))
@@ -168,7 +165,6 @@ export default function HeapWidget(): ReactNode {
       <Button
         size="sm"
         variant="outline"
-        className={PRESS}
         disabled={animating || heap.length === 0}
         onClick={() => play(extractMinFrames(heap))}
       >
@@ -177,7 +173,6 @@ export default function HeapWidget(): ReactNode {
       <Button
         size="sm"
         variant="ghost"
-        className={PRESS}
         disabled={animating}
         aria-label="Reset"
         onClick={() => setHeap(createHeap())}

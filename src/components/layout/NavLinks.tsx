@@ -10,12 +10,9 @@ const links = [
   { href: "/about/", label: "About" },
 ];
 
-/**
- * Whether `pathname` is inside the section at `href`. Accepts `null` because
- * Next types `usePathname()` as nullable when a `pages/` directory exists.
- */
-export function isCurrentSection(pathname: string | null, href: string) {
-  return pathname?.startsWith(href.replace(/\/$/, "")) ?? false;
+/** Whether `pathname` is inside the section at `href`. */
+export function isCurrentSection(pathname: string, href: string) {
+  return pathname.startsWith(href.replace(/\/$/, ""));
 }
 
 export function NavLinks() {

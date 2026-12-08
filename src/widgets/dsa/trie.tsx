@@ -17,8 +17,6 @@ import {
   type TrieLayoutNode,
 } from "./trie-model";
 
-const PRESS =
-  "transition-transform active:scale-[0.97] motion-reduce:transition-none";
 const PAD_X = 46;
 const PAD_Y = 56;
 
@@ -152,21 +150,15 @@ export default function TrieWidget(): ReactNode {
         placeholder="word"
         className="h-9 w-28 rounded-lg border border-input bg-background px-2 font-mono text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       />
-      <Button size="sm" className={PRESS} onClick={handleInsert}>
+      <Button size="sm" onClick={handleInsert}>
         Insert
       </Button>
-      <Button
-        size="sm"
-        variant="outline"
-        className={PRESS}
-        onClick={handleSearch}
-      >
+      <Button size="sm" variant="outline" onClick={handleSearch}>
         Search
       </Button>
       <Button
         size="sm"
         variant="ghost"
-        className={PRESS}
         aria-label="Reset"
         onClick={handleReset}
       >

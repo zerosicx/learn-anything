@@ -11,16 +11,11 @@ const knownValues: Record<Facet, ReadonlySet<string>> = {
   tag: new Set(getTags().map((item) => item.slug)),
 };
 
-/**
- * Reads browse facets from the URL, ignoring values the taxonomy does not know.
- * Accepts `null` because Next types `useSearchParams()` as nullable when a
- * `pages/` directory exists.
- */
+/** Reads browse facets from the URL, ignoring values the taxonomy does not know. */
 export function parseBrowseFilters(
-  params: Pick<URLSearchParams, "get"> | null,
+  params: Pick<URLSearchParams, "get">,
 ): BrowseFilters {
   const filters: BrowseFilters = {};
-  if (params === null) return filters;
   for (const facet of FACETS) {
     const value = params.get(facet);
     if (value !== null && knownValues[facet].has(value)) filters[facet] = value;

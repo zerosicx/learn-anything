@@ -17,9 +17,6 @@ import {
   type SlidingWindowModel,
 } from "./sliding-window-model";
 
-const PRESS =
-  "transition-transform active:scale-[0.97] motion-reduce:transition-none";
-
 function Cells({ model }: { model: SlidingWindowModel }): ReactNode {
   return (
     <div className="flex flex-wrap items-end gap-2 py-2">
@@ -53,13 +50,12 @@ export default function SlidingWindowWidget(): ReactNode {
 
   const controls = (
     <>
-      <Button size="sm" className={PRESS} onClick={() => setModel(slideWindow)}>
+      <Button size="sm" onClick={() => setModel(slideWindow)}>
         Slide
       </Button>
       <Button
         size="sm"
         variant="outline"
-        className={PRESS}
         onClick={() => setModel(expandWindow)}
       >
         Expand
@@ -67,7 +63,6 @@ export default function SlidingWindowWidget(): ReactNode {
       <Button
         size="sm"
         variant="outline"
-        className={PRESS}
         onClick={() => setModel(contractWindow)}
       >
         Contract
@@ -75,7 +70,6 @@ export default function SlidingWindowWidget(): ReactNode {
       <Button
         size="sm"
         variant="ghost"
-        className={PRESS}
         aria-label="Reset"
         onClick={() => setModel(resetSlidingWindow())}
       >

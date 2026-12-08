@@ -13,7 +13,12 @@
     "src/widgets/registry.ts",
     "src/widgets/Widget.tsx"
   ],
-  "project": ["app/**/*.{ts,tsx}", "src/**/*.{ts,tsx}", "scripts/**/*.mjs"],
+  "project": [
+    "app/**/*.{ts,tsx}",
+    "src/**/*.{ts,tsx}",
+    "scripts/**/*.mjs",
+    "tests/e2e/**/*.ts"
+  ],
   "ignore": ["tests/fixtures/**"],
   "ignoreDependencies": [
     "tw-animate-css",

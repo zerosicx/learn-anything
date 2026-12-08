@@ -5,7 +5,7 @@ test.use({ reducedMotion: "reduce" });
 test("jumping to a stop leaves its card clear of the sticky jump bar", async ({
   page,
 }) => {
-  await page.goto("/travel-and-plans/easter-trip-2026/");
+  await page.goto("travel-and-plans/easter-trip-2026/");
   const nav = page.getByRole("navigation", { name: "Jump to stop" });
   const stops = page.getByRole("list", { name: "Stops" }).locator("> li");
 

@@ -5,7 +5,7 @@ const results = (page: Page) =>
 
 test("filters by topic, format and tag through the URL", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/browse/");
+  await page.goto("browse/");
   const filters = page.getByRole("region", { name: "Filters" });
   const total = await results(page).count();
   expect(total).toBeGreaterThan(1);
@@ -30,7 +30,7 @@ test("filters by topic, format and tag through the URL", async ({ page }) => {
 });
 
 test("a deep link applies its filters on load", async ({ page }) => {
-  await page.goto("/browse/?category=travel-and-plans");
+  await page.goto("browse/?category=travel-and-plans");
   await expect(results(page)).toHaveCount(1);
   await expect(
     page.getByRole("link", { name: "Easter road trip: Good Friday" }),
@@ -38,7 +38,7 @@ test("a deep link applies its filters on load", async ({ page }) => {
 });
 
 test("shows the empty state and clears it", async ({ page }) => {
-  await page.goto("/browse/?category=food-and-nutrition&format=video");
+  await page.goto("browse/?category=food-and-nutrition&format=video");
   await expect(page.getByText("Nothing matches these filters.")).toBeVisible();
   await page.getByRole("link", { name: "Clear filters" }).click();
   await expect(page).toHaveURL(/\/browse\/$/);
@@ -47,7 +47,7 @@ test("shows the empty state and clears it", async ({ page }) => {
 
 test("filters collapse behind a toggle on small screens", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/browse/");
+  await page.goto("browse/");
   const filters = page.getByRole("region", { name: "Filters" });
   await expect(filters).toBeHidden();
   await page.getByRole("button", { name: /filters/i }).click();
