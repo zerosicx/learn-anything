@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Home · Learn Anything (Spotlight prototype)</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="../vendor/lenis.css">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
+<script src="../vendor/lenis.min.js"></script>
+<script type="module" src="landing.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-inner">
+    <a class="mark" href="index.html"><span class="mark-lamp" aria-hidden="true"></span>Learn Anything</a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="chapter.html">DSA series</a>
+      <button class="theme" type="button" data-theme-toggle aria-label="Switch colour theme"><span aria-hidden="true"></span></button>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div class="container">
+      <p class="eyebrow">Free lessons by Hannah</p>
+      <h1 class="display">Tricky ideas, explained until they click.</h1>
+      <div class="hero-row">
+        <p class="lede">Free tutorials, short videos and hands-on pages by Hannah, for engineers and for anyone who is just curious.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="chapter.html">Start with arrays</a>
+          <a class="btn" href="#latest">See what is new</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="theatre" data-theatre>
+    <div class="stage" data-stage data-step="0">
+      <div class="stage-copy container">
+        <div class="trace" aria-hidden="true">
+          <span class="chip">target <b>42</b></span>
+          <span class="chip" data-var="lo">lo <b>0</b></span>
+          <span class="chip chip-mid" data-var="mid">mid <b>-</b></span>
+          <span class="chip" data-var="hi">hi <b>15</b></span>
+          <span class="chip chip-looks" data-var="looks">looks <b>0</b></span>
+        </div>
+        <div class="captions" aria-live="polite">
+          <div class="caption" data-caption="0">
+            <p class="caption-n">Step 0 of 4</p>
+            <h2 class="caption-title">Find 42 in sixteen sorted cards.</h2>
+            <p class="caption-body">You could turn them over one by one. Or you could look in the middle.</p>
+          </div><div class="caption" data-caption="1">
+            <p class="caption-n">Step 1 of 4</p>
+            <h2 class="caption-title">The middle card is 31.</h2>
+            <p class="caption-body">31 is smaller than 42, so 42 can only be on the right. Half the cards are out.</p>
+          </div><div class="caption" data-caption="2">
+            <p class="caption-n">Step 2 of 4</p>
+            <h2 class="caption-title">Now the middle is 58.</h2>
+            <p class="caption-body">Too big. Everything from 58 onwards goes dark.</p>
+          </div><div class="caption" data-caption="3">
+            <p class="caption-n">Step 3 of 4</p>
+            <h2 class="caption-title">47. Close, still too big.</h2>
+            <p class="caption-body">Only one card is left in the light.</p>
+          </div><div class="caption" data-caption="4">
+            <p class="caption-n">Step 4 of 4</p>
+            <h2 class="caption-title">Found it in four looks.</h2>
+            <p class="caption-body">Sixteen cards, four looks. A million cards would take twenty. That is binary search, and you just ran it by scrolling.</p>
+          </div>
+        </div>
+      </div>
+      <div class="table-wrap" data-table-wrap>
+        <div class="table" data-table><div class="spot" aria-hidden="true"></div><div class="card" data-card="0" style="--i:0">
+      <div class="card-face card-front"><span class="card-value">3</span><span class="card-index">0</span></div>
+      <div class="card-face card-back" data-back></div>
+    </div><div class="card" data-card="1" style="--i:1">
+      <div class="card-face card-front"><span class="card-value">8</span><span class="card-index">1</span></div>
+      <div class="card-face card-back" data-back></div>
+    </div><div class="card" data-card="2" style="--i:2">
+      <div class="card-face card-front"><span class="card-value">12</span><span class="card-index">2</span></div>
+      <div class="card-face card-back" data-back></div>
+    </div><div class="card" data-card="3" style="--i:3">
+      <div class="card-face card-front"><span class="card-value">15</span><span class="card-index">3</span></div>
+      <div class="card-face card-back" data-back></div>
+    </div><div class="card" data-card="4" style="--i:4">
+      <div class="card-face card-front"><span class="card-value">19</span><span class="card-index">4</span></div>
+      <div class="card-face card-back" data-back></div>
+    </div><div class="card" data-card="5" style="--i:5">
+      <div class="card-face card-front"><span class="card-value">23</span><span class="card-index">5</span></div>
+      <div class="card-face card-back" data-back></div>
+    </div><div class="card" data-card="6" style="--i:6">
+      <div class="card-face card-front"><span class="card-value">27</span><span class="card-index">6</span></div>
+      <div class="card-face card-back" data-back></div>
+    </div><div class="card" data-card="7" style="--i:7">
+      <div class="card-face card-front"><span class="card-value">31</span><span class="card-index">7</span></div>
+      <div class="card-face card-back" data-back></div>
+    </div><div class="card" data-card="8" style="--i:8">
+      <div class="card-face card-front"><span class="card-value">42</span><span class="card-index">8</span></div>
+      <div class="card-face card-back" data-back></div>
+    </div><div class="card" data-card="9" style="--i:9">
+      <div class="card-face card-front"><span class="card-value">47</span><span class="card-index">9</span></div>
+      <div class="card-face card-back" data-back></div>
+    </div><div class="card" data-card="10" style="--i:10">
+      <div class="card-face card-front"><span class="card-value">53</span><span class="card-index">10</span></div>
+      <div class="card-face card-back" data-back></div>
+    </div><div class="card" data-card="11" style="--i:11">
+      <div class="card-face card-front"><span class="card-value">58</span><span class="card-index">11</span></div>
+      <div class="card-face card-back" data-back></div>
+    </div><div class="card" data-card="12" style="--i:12">
+      <div class="card-face card-front"><span class="card-value">64</span><span class="card-index">12</span></div>
+      <div class="card-face card-back" data-back></div>
+    </div><div class="card" data-card="13" style="--i:13">
+      <div class="card-face card-front"><span class="card-value">71</span><span class="card-index">13</span></div>
+      <div class="card-face card-back" data-back></div>
+    </div><div class="card" data-card="14" style="--i:14">
+      <div class="card-face card-front"><span class="card-value">79</span><span class="card-index">14</span></div>
+      <div class="card-face card-back" data-back></div>
+    </div><div class="card" data-card="15" style="--i:15">
+      <div class="card-face card-front"><span class="card-value">86</span><span class="card-index">15</span></div>
+      <div class="card-face card-back" data-back></div>
+    </div></div>
+      </div>
+      <div class="finale container" data-finale>
+        <a class="series-card lit" href="chapter.html">
+          <span class="eyebrow">Data Structures &amp; Algorithms · 16 chapters</span>
+          <span class="series-title" style="view-transition-name: chapter-title">Arrays &amp; Hashing</span>
+          <span class="series-desc">Chapter 1. Where binary search, and everything else, starts.</span>
+        </a>
+      </div>
+      <p class="scroll-cue" aria-hidden="true">Scroll to search</p>
+    </div>
+  </section>
+  <section class="after" id="latest">
+    <div class="container after-grid">
+      <div class="rise">
+        <p class="eyebrow">Topics</p>
+        <h2 class="section-title">Mostly software, with a few detours into food and travel.</h2>
+        <ul class="topics"><li class="lit"><span class="topic-count">4</span><span>Software Engineering</span></li><li class="lit"><span class="topic-count">1</span><span>Food &amp; Nutrition</span></li><li class="lit"><span class="topic-count">1</span><span>Travel &amp; plans</span></li></ul>
+      </div>
+      <div class="rise">
+        <p class="eyebrow">Latest</p>
+        <div class="tiles"><a class="tile lit" href="#">
+      <span class="tile-meta">Tutorial · 16 Mar 2026</span>
+      <span class="tile-title">Lazy loading</span>
+      <span class="tile-desc">Don't load things until you actually need them: faster apps, less bandwidth and happier users, with dynamic import(), React.lazy and native image lazy loading.</span>
+    </a><a class="tile lit" href="#">
+      <span class="tile-meta">Resource · 10 Mar 2026</span>
+      <span class="tile-title">Easter road trip: Good Friday</span>
+      <span class="tile-desc">A Good Friday day trip from Wentworth Point to The Entrance on the NSW Central Coast, with two lookouts and a gluten-free friendly lunch on the way.</span>
+    </a><a class="tile lit" href="chapter.html">
+      <span class="tile-meta">Tutorial · 1 Mar 2026</span>
+      <span class="tile-title">Data Structures &amp; Algorithms in TypeScript</span>
+      <span class="tile-desc">The core data structures and algorithm patterns, explained from first principles with TypeScript code and live visualisers.</span>
+    </a><a class="tile lit" href="#">
+      <span class="tile-meta">Resource · 21 Feb 2026</span>
+      <span class="tile-title">Heal my gut</span>
+      <span class="tile-desc">A gluten-free, low-starch food reference: what to eat freely, what to keep moderate, what to avoid, and swaps for the foods that are hardest to give up.</span>
+    </a></div>
+      </div>
+    </div>
+    <footer class="foot container"><span>Learn Anything</span><span>Spotlight direction · prototype</span></footer>
+  </section>
+</main>
+</body>
+</html>

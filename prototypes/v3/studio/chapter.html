@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Arrays &amp; Hashing · Learn Anything (Studio prototype)</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="../vendor/lenis.css">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
+<script src="../vendor/gsap.min.js"></script>
+<script src="../vendor/ScrollTrigger.min.js"></script>
+<script src="../vendor/lenis.min.js"></script>
+<script type="module" src="chapter.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-inner">
+    <a class="mark" href="index.html"><span class="mark-cube" aria-hidden="true"></span>Learn Anything</a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="chapter.html" aria-current="page">DSA series</a>
+      <button class="theme" type="button" data-theme-toggle aria-label="Switch colour theme"><span aria-hidden="true"></span></button>
+    </nav>
+  </div>
+</header>
+<main class="chapter">
+  <section class="ch-hero">
+    <canvas class="ch-stage" data-ch-stage aria-hidden="true"></canvas>
+    <div class="container ch-hero-inner">
+      <p class="eyebrow"><a href="index.html">DSA in TypeScript</a> · Chapter 1 of 16 · Foundations</p>
+      <h1 class="ch-title" style="view-transition-name: chapter-title">Arrays &amp; Hashing</h1>
+      <p class="lede">Contiguous memory, index-based access, and the data structures that power everything else.</p>
+      <p class="ch-meta">14 min read</p>
+    </div>
+  </section>
+  <div class="container ch-layout">
+    <aside class="toc" aria-label="On this page">
+      <p class="eyebrow">On this page</p>
+      <ol><li><a href="#what-is-an-array">What is an array?</a></li><li><a href="#dynamic-arrays">Dynamic arrays in TypeScript</a></li><li><a href="#operations">Common array operations</a></li><li><a href="#hash-maps">Hash maps</a></li><li><a href="#try-it">Try it: dynamic array</a></li></ol>
+    </aside>
+    <article class="prose">
+      <h2 id="what-is-an-array">What is an array?</h2>
+<p>An array is the simplest data structure there is: a contiguous block of memory where each element sits at a fixed offset from the start. Because the elements are side by side, you can jump to any index in constant time. The CPU just works out <code>base_address + index × element_size</code>.</p>
+<p>That direct access is what makes arrays so useful. There is no traversal and no pointer chasing, only arithmetic.</p>
+      <figure class="plinth reveal"><svg class="diagram" viewBox="0 0 620 110" role="img" aria-label="Six array cells holding 10 to 60 at indices 0 to 5, each labelled with a memory address four bytes after the last">
+  <rect class="d-cell" x="10" y="24" width="80" height="50"/>
+      <text class="d-value" x="50" y="55">10</text>
+      <text class="d-index" x="50" y="96">0</text>
+      <text class="d-addr" x="50" y="16">0x00</text><rect class="d-cell" x="100" y="24" width="80" height="50"/>
+      <text class="d-value" x="140" y="55">20</text>
+      <text class="d-index" x="140" y="96">1</text>
+      <text class="d-addr" x="140" y="16">0x04</text><rect class="d-cell" x="190" y="24" width="80" height="50"/>
+      <text class="d-value" x="230" y="55">30</text>
+      <text class="d-index" x="230" y="96">2</text>
+      <text class="d-addr" x="230" y="16">0x08</text><rect class="d-cell d-focus" x="280" y="24" width="80" height="50"/>
+      <text class="d-value" x="320" y="55">40</text>
+      <text class="d-index" x="320" y="96">3</text>
+      <text class="d-addr" x="320" y="16">0x0C</text><rect class="d-cell" x="370" y="24" width="80" height="50"/>
+      <text class="d-value" x="410" y="55">50</text>
+      <text class="d-index" x="410" y="96">4</text>
+      <text class="d-addr" x="410" y="16">0x10</text><rect class="d-cell" x="460" y="24" width="80" height="50"/>
+      <text class="d-value" x="500" y="55">60</text>
+      <text class="d-index" x="500" y="96">5</text>
+      <text class="d-addr" x="500" y="16">0x14</text>
+  <line class="d-dash" x1="550" y1="49" x2="604" y2="49"/>
+</svg><figcaption>Index 3 lives at 0x0C: the base address plus 3 × 4 bytes.</figcaption></figure>
+      <aside class="note reveal"><p class="note-title">Key insight</p><p>Array access is O(1) because the memory address of any element can be computed straight from its index. Hash maps, heaps and many other structures are built on this.</p></aside>
+      <h2 id="dynamic-arrays">Dynamic arrays in TypeScript</h2>
+<p>In lower-level languages like C, an array has a fixed size: you allocate a block of memory and that is all you get. JavaScript, and so TypeScript, gives you <strong>dynamic arrays</strong> that resize themselves.</p>
+<p>When you push past the current capacity, the engine allocates a new, larger block (usually 1.5 to 2 times the old size), copies every element across and frees the old block. Most <code>push</code> calls are O(1), but the occasional one is O(n) because of the copy. Amortised over many pushes, it averages out to O(1).</p>
+      <pre class="code reveal"><code><span class="tk-k">const</span> nums: <span class="tk-t">number</span>[] = [<span class="tk-n">1</span>, <span class="tk-n">2</span>, <span class="tk-n">3</span>, <span class="tk-n">4</span>, <span class="tk-n">5</span>];
+
+<span class="tk-c">// push: append to the end, amortised O(1)</span>
+nums.<span class="tk-f">push</span>(<span class="tk-n">6</span>); <span class="tk-c">// [1, 2, 3, 4, 5, 6]</span>
+
+<span class="tk-c">// pop: remove from the end, O(1)</span>
+nums.<span class="tk-f">pop</span>(); <span class="tk-c">// [1, 2, 3, 4, 5]</span>
+
+<span class="tk-c">// unshift: insert at the start, O(n)</span>
+nums.<span class="tk-f">unshift</span>(<span class="tk-n">0</span>); <span class="tk-c">// [0, 1, 2, 3, 4, 5]</span></code></pre>
+      <aside class="note note-warn reveal"><p class="note-title">Watch out</p><p><code>unshift</code> and <code>shift</code> are O(n) because every element after the insertion or removal point has to move. If you insert at the front a lot, use a deque or a linked list instead.</p></aside>
+      <h2 id="operations">Common array operations</h2>
+<table>
+  <thead><tr><th>Operation</th><th>Description</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>Access by index</td><td>Read or write <code>arr[i]</code></td><td>O(1)</td></tr>
+    <tr><td>Push (end)</td><td>Append to end</td><td>O(1)*</td></tr>
+    <tr><td>Pop (end)</td><td>Remove from end</td><td>O(1)</td></tr>
+    <tr><td>Unshift (start)</td><td>Insert at beginning</td><td>O(n)</td></tr>
+    <tr><td>Search (sorted)</td><td>Binary search</td><td>O(log n)</td></tr>
+  </tbody>
+</table>
+<p class="footnote">* Amortised O(1). An occasional resize makes a single push O(n), but averaged over many pushes the cost is constant.</p>
+      <h2 id="hash-maps">Hash maps</h2>
+<p>A hash map (also called a hash table or dictionary) stores key-value pairs with close to constant-time lookup. You run the key through a <strong>hash function</strong> to get a numeric index, then store the value at that index in an underlying array.</p>
+<p>A good hash function spreads keys evenly across the buckets. When two keys hash to the same index, that is a <strong>collision</strong>, and you need a strategy for it. The most common one is <strong>chaining</strong>: each bucket holds a list of every key-value pair that hashed to that index.</p>
+      <h2 id="try-it">Try it: dynamic array</h2>
+      <div class="plinth plinth-viz reveal"><div class="viz" data-viz>
+  <div class="viz-head">
+    <h3 class="viz-title">Try it: push and pop</h3>
+    <p class="viz-desc">Push values until the array is full and watch it double in size. Each cell is one element.</p>
+  </div>
+  <div class="viz-controls">
+    <label class="sr-only" for="viz-value">Value to push</label>
+    <input id="viz-value" class="viz-input" data-viz-input type="number" inputmode="numeric" min="0" max="99" value="16">
+    <button class="viz-btn viz-btn-primary" data-viz-push type="button">Push</button>
+    <button class="viz-btn" data-viz-pop type="button">Pop</button>
+    <button class="viz-btn viz-btn-quiet" data-viz-reset type="button">Reset</button>
+  </div>
+  <div class="viz-cells" data-viz-cells aria-live="polite"></div>
+  <ol class="viz-log" data-viz-log aria-label="Operation log"></ol>
+  <p class="viz-status" data-viz-status></p>
+</div></div>
+      <a class="next" href="#"><span class="eyebrow">Next · Chapter 2</span><span class="next-title">Two Pointers</span><span class="next-desc">Converging and diverging pointer techniques for sorted arrays and strings.</span></a>
+    </article>
+  </div>
+</main>
+</body>
+</html>

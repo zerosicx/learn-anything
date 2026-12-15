@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home · Learn Anything (Indigo ink prototype)</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="style.css">
+<script src="../shared/site.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="container top-row">
+    <a class="wordmark" href="home.html"><span class="mono-mark">la</span>Learn Anything</a>
+    <nav class="nav" aria-label="Main">
+      <a class="pill" href="browse.html">Browse</a>
+      <a class="pill hide-sm" href="#">About</a>
+      <button class="pill pill-line" type="button">Search <kbd class="hide-sm">⌘K</kbd></button>
+      <button class="pill pill-line" type="button" data-theme-toggle aria-label="Toggle theme">◐</button>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="container page hero">
+    <h1 class="display">Tricky ideas, explained until they click.</h1>
+    <div class="hero-grid">
+      <div class="demo-card">
+        <div class="demo-head"><h2>How does an array grow?</h2><a href="chapter.html">Full lesson</a></div>
+        <div class="viz" data-viz>
+  <div class="viz-head">
+    <h3 class="viz-title">Try it: push and pop</h3>
+    <p class="viz-desc">Push values until the array is full and watch it double in size. Each cell is one element.</p>
+  </div>
+  <div class="viz-controls">
+    <label class="sr-only" for="viz-value">Value to push</label>
+    <input id="viz-value" class="viz-input" data-viz-input type="number" inputmode="numeric" min="0" max="99" value="16">
+    <button class="viz-btn viz-btn-primary" data-viz-push type="button">Push</button>
+    <button class="viz-btn" data-viz-pop type="button">Pop</button>
+    <button class="viz-btn viz-btn-quiet" data-viz-reset type="button">Reset</button>
+  </div>
+  <div class="viz-cells" data-viz-cells aria-live="polite"></div>
+  
+  <p class="viz-status" data-viz-status></p>
+</div>
+      </div>
+      <div class="hero-copy">
+        <p class="lede">Free tutorials, short videos and hands-on pages by Hannah, for engineers and for anyone who is just curious.</p>
+        <div class="actions"><a class="btn btn-primary" href="browse.html">Browse everything</a><a class="btn" href="#">About the site</a></div>
+        <div class="popular"><p class="label">Popular right now</p>
+        <ul class="tags"><li><a class="tag" href="browse.html">React</a></li><li><a class="tag" href="browse.html">Architecture</a></li><li><a class="tag" href="browse.html">Design Patterns</a></li><li><a class="tag" href="browse.html">Detox</a></li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="topics">
+    <div class="container band-row">
+      <div><h2 id="topics" class="section-title">Topics</h2><p class="muted">Mostly software, with a few detours into food and travel.</p></div>
+      <ul class="topic-list"><li><a href="browse.html"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="g-line" x="4" y="16" width="12" height="16"/><rect class="g-fill" x="18" y="16" width="12" height="16"/><rect class="g-line" x="32" y="16" width="12" height="16"/></svg><span>Software Engineering</span><span class="topic-count">4</span></a></li><li><a href="browse.html"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="g-fill" d="M8 24h32a16 16 0 0 1-32 0z"/><path class="g-line" d="M8 24h32a16 16 0 0 1-32 0z"/><path class="g-line" d="M20 18c0-4 4-4 4-8M28 18c0-4 4-4 4-8"/></svg><span>Food &amp; Nutrition</span><span class="topic-count">1</span></a></li><li><a href="browse.html"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="g-line" d="M8 38c8-2 4-14 16-14s8-12 16-14"/><circle class="g-fill" cx="8" cy="38" r="4"/><circle class="g-fill" cx="40" cy="10" r="4"/></svg><span>Travel &amp; plans</span><span class="topic-count">1</span></a></li></ul>
+    </div>
+  </section>
+
+  <section class="container section" aria-labelledby="latest">
+    <div class="section-head"><h2 id="latest" class="section-title">Latest</h2><a class="btn" href="browse.html">See everything</a></div>
+    <ul class="cards"><li class="card card-wide">
+  <a href="chapter.html">
+    <p class="stamp">Tutorial · 16 chapters</p>
+    <h3 class="card-title">Data Structures &amp; Algorithms in TypeScript</h3>
+    <p class="card-desc">The core data structures and algorithm patterns, explained from first principles with TypeScript code and live visualisers.</p>
+    <ol class="mini-chapters" aria-label="First chapters"><li><span>1</span>Arrays &amp; Hashing</li><li><span>2</span>Two Pointers</li><li><span>3</span>Stacks</li><li><span>4</span>Binary Search</li><li><span>5</span>Sliding Window</li><li><span>6</span>Linked Lists</li><li class="more">and 10 more chapters</li></ol>
+    <p class="card-meta">Software Engineering · <time datetime="2026-03-01">1 Mar 2026</time></p>
+  </a>
+</li><li class="card">
+  <a href="#">
+    <p class="stamp">Tutorial</p>
+    <h3 class="card-title">Lazy loading</h3>
+    <p class="card-desc">Don't load things until you actually need them: faster apps, less bandwidth and happier users, with dynamic import(), React.lazy and native image lazy loading.</p>
+    
+    <p class="card-meta">Software Engineering · <time datetime="2026-03-16">16 Mar 2026</time></p>
+  </a>
+</li><li class="card">
+  <a href="#">
+    <p class="stamp">Resource</p>
+    <h3 class="card-title">Easter road trip: Good Friday</h3>
+    <p class="card-desc">A Good Friday day trip from Wentworth Point to The Entrance on the NSW Central Coast, with two lookouts and a gluten-free friendly lunch on the way.</p>
+    
+    <p class="card-meta">Travel &amp; plans · <time datetime="2026-03-10">10 Mar 2026</time></p>
+  </a>
+</li><li class="card">
+  <a href="#">
+    <p class="stamp">Resource</p>
+    <h3 class="card-title">Heal my gut</h3>
+    <p class="card-desc">A gluten-free, low-starch food reference: what to eat freely, what to keep moderate, what to avoid, and swaps for the foods that are hardest to give up.</p>
+    
+    <p class="card-meta">Food &amp; Nutrition · <time datetime="2026-02-21">21 Feb 2026</time></p>
+  </a>
+</li><li class="card">
+  <a href="#">
+    <p class="stamp">Tutorial</p>
+    <h3 class="card-title">State machine design</h3>
+    <p class="card-desc">Mental models for debugging complex systems: dig out the hidden state machines in your code, make impossible states unrepresentable, and debug by asking where expected and actual state diverged.</p>
+    
+    <p class="card-meta">Software Engineering · <time datetime="2026-02-03">3 Feb 2026</time></p>
+  </a>
+</li><li class="card">
+  <a href="#">
+    <p class="stamp">Interactive</p>
+    <h3 class="card-title">Work-style assessment</h3>
+    <p class="card-desc">Six questions that place you in one of four work archetypes: Organizer, Analyst, Connector or Visionary.</p>
+    
+    <p class="card-meta">Software Engineering · <time datetime="2026-02-01">1 Feb 2026</time></p>
+  </a>
+</li></ul>
+  </section>
+</main>
+<footer class="foot">
+  <div class="container foot-row">
+    <p>Made by Hannah, one explanation at a time.</p>
+    <p class="foot-links"><a href="browse.html">Browse</a><a href="#">About</a><a href="#">GitHub</a></p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browse · Learn Anything (Red pen prototype)</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="style.css">
+<script src="../shared/site.js" defer></script>
+</head>
+<body>
+<header class="masthead">
+  <div class="container masthead-row">
+    <a class="wordmark" href="home.html">Learn Anything</a>
+    <nav class="nav" aria-label="Main">
+      <a href="browse.html" aria-current="page">Browse</a>
+      <a href="#">About</a>
+      <button class="search" type="button">Search <kbd>⌘K</kbd></button>
+      <button class="theme" type="button" data-theme-toggle>Theme</button>
+    </nav>
+  </div>
+</header>
+<main class="container page">
+  <h1 class="page-title">Browse</h1>
+  <p class="standfirst">Tutorials, videos, resources and interactive pages, filtered by topic, format or tag.</p>
+  <div class="browse">
+    <aside class="filters" aria-label="Filters">
+      <details class="filters-toggle"><summary>Filters</summary></details>
+      <div class="filter-groups">
+        <section><h2 class="margin-label">Topic</h2><ul><li><a class="filter is-on" href="#">Software Engineering <span class="count">4</span></a></li><li><a class="filter" href="#">Food &amp; Nutrition <span class="count">1</span></a></li><li><a class="filter" href="#">Travel &amp; plans <span class="count">1</span></a></li></ul></section>
+        <section><h2 class="margin-label">Format</h2><ul><li><a class="filter" href="#">Tutorial <span class="count">3</span></a></li><li><a class="filter" href="#">Resource <span class="count">2</span></a></li><li><a class="filter" href="#">Interactive <span class="count">1</span></a></li><li><a class="filter is-empty" href="#">Video <span class="count">0</span></a></li></ul></section>
+        <section><h2 class="margin-label">Tags</h2><p class="tag-run"><a class="filter" href="#">React</a>, <a class="filter" href="#">Architecture</a>, <a class="filter" href="#">Design Patterns</a>, <a class="filter" href="#">TypeScript</a>, <a class="filter" href="#">JavaScript</a>, <a class="filter" href="#">Performance</a>, <a class="filter" href="#">DSA</a>, <a class="filter" href="#">Gluten-Free</a>, <a class="filter" href="#">Detox</a>, <a class="filter" href="#">NSW</a>, <a class="filter" href="#">Road trip</a></p></section>
+      </div>
+    </aside>
+    <section class="results" aria-label="Results">
+      <p class="results-meta">4 of 6 entries in <strong>Software Engineering</strong> <a class="pen-link" href="#">Clear</a></p>
+      <ul class="entries"><li class="entry">
+  <a class="entry-link" href="#">
+    <h3 class="entry-title">Lazy loading</h3>
+    <p class="entry-desc">Don't load things until you actually need them: faster apps, less bandwidth and happier users, with dynamic import(), React.lazy and native image lazy loading.</p>
+    <p class="entry-meta">Tutorial · Software Engineering · <time datetime="2026-03-16">16 Mar 2026</time></p>
+  </a>
+</li><li class="entry">
+  <a class="entry-link" href="chapter.html">
+    <h3 class="entry-title">Data Structures &amp; Algorithms in TypeScript</h3>
+    <p class="entry-desc">The core data structures and algorithm patterns, explained from first principles with TypeScript code and live visualisers.</p>
+    <p class="entry-meta">Tutorial · 16 chapters · Software Engineering · <time datetime="2026-03-01">1 Mar 2026</time></p>
+  </a>
+</li><li class="entry">
+  <a class="entry-link" href="#">
+    <h3 class="entry-title">State machine design</h3>
+    <p class="entry-desc">Mental models for debugging complex systems: dig out the hidden state machines in your code, make impossible states unrepresentable, and debug by asking where expected and actual state diverged.</p>
+    <p class="entry-meta">Tutorial · Software Engineering · <time datetime="2026-02-03">3 Feb 2026</time></p>
+  </a>
+</li><li class="entry">
+  <a class="entry-link" href="#">
+    <h3 class="entry-title">Work-style assessment</h3>
+    <p class="entry-desc">Six questions that place you in one of four work archetypes: Organizer, Analyst, Connector or Visionary.</p>
+    <p class="entry-meta">Interactive · Software Engineering · <time datetime="2026-02-01">1 Feb 2026</time></p>
+  </a>
+</li></ul>
+    </section>
+  </div>
+</main>
+<footer class="colophon">
+  <div class="container colophon-row">
+    <p>Written and built by Hannah. Set in Newsreader and Schibsted Grotesk.</p>
+    <p><a href="browse.html">Browse</a> <a href="#">About</a> <a href="#">GitHub</a></p>
+  </div>
+</footer>
+</body>
+</html>

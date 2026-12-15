@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home · Learn Anything (Red pen prototype)</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="style.css">
+<script src="../shared/site.js" defer></script>
+</head>
+<body>
+<header class="masthead">
+  <div class="container masthead-row">
+    <a class="wordmark" href="home.html">Learn Anything</a>
+    <nav class="nav" aria-label="Main">
+      <a href="browse.html">Browse</a>
+      <a href="#">About</a>
+      <button class="search" type="button">Search <kbd>⌘K</kbd></button>
+      <button class="theme" type="button" data-theme-toggle>Theme</button>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="container page hero">
+    <div class="hero-main">
+      <h1 class="display">Tricky ideas, explained until they click.</h1>
+      <p class="standfirst">Free tutorials, short videos and hands-on pages by Hannah, for engineers and for anyone who is just curious.</p>
+      <p class="hero-links"><a class="pen-link" href="browse.html">Browse everything</a><a class="quiet-link" href="#">About the site</a></p>
+    </div>
+    <aside class="margin hero-margin">
+      <p class="margin-label">Popular</p>
+      <p><a class="pen-link" href="browse.html">React</a>, <a class="pen-link" href="browse.html">Architecture</a>, <a class="pen-link" href="browse.html">Design Patterns</a>, <a class="pen-link" href="browse.html">Detox</a></p>
+      <p class="margin-label">Last updated</p>
+      <p>16 March 2026</p>
+    </aside>
+  </section>
+
+  <section class="container fig-row" aria-labelledby="fig1">
+    <figure class="fig-main">
+      <div class="viz" data-viz>
+  <div class="viz-head">
+    <h3 class="viz-title">Try it: push and pop</h3>
+    <p class="viz-desc">Push values until the array is full and watch it double in size. Each cell is one element.</p>
+  </div>
+  <div class="viz-controls">
+    <label class="sr-only" for="viz-value">Value to push</label>
+    <input id="viz-value" class="viz-input" data-viz-input type="number" inputmode="numeric" min="0" max="99" value="16">
+    <button class="viz-btn viz-btn-primary" data-viz-push type="button">Push</button>
+    <button class="viz-btn" data-viz-pop type="button">Pop</button>
+    <button class="viz-btn viz-btn-quiet" data-viz-reset type="button">Reset</button>
+  </div>
+  <div class="viz-cells" data-viz-cells aria-live="polite"></div>
+  
+  <p class="viz-status" data-viz-status></p>
+</div>
+    </figure>
+    <figcaption class="margin" id="fig1"><span class="fig-num">Fig. 1</span> How does an array grow? Push past the capacity and the whole block is copied somewhere bigger. <a class="pen-link" href="chapter.html">Read the full lesson</a></figcaption>
+  </section>
+
+  <section class="container contents" aria-labelledby="contents-heading">
+    <div class="contents-head">
+      <h2 id="contents-heading" class="section-title">Contents</h2>
+      <p class="margin-text">Mostly software, with a few detours into food and travel.</p>
+    </div>
+    <section class="topic" aria-labelledby="t-software-engineering">
+      <h3 class="topic-title" id="t-software-engineering">Software Engineering <span class="count">4</span></h3>
+      <ul class="entries"><li class="entry">
+  <a class="entry-link" href="#">
+    <h3 class="entry-title">Lazy loading</h3>
+    <p class="entry-desc">Don't load things until you actually need them: faster apps, less bandwidth and happier users, with dynamic import(), React.lazy and native image lazy loading.</p>
+    <p class="entry-meta">Tutorial · Software Engineering · <time datetime="2026-03-16">16 Mar 2026</time></p>
+  </a>
+</li><li class="entry">
+  <a class="entry-link" href="chapter.html">
+    <h3 class="entry-title">Data Structures &amp; Algorithms in TypeScript</h3>
+    <p class="entry-desc">The core data structures and algorithm patterns, explained from first principles with TypeScript code and live visualisers.</p>
+    <p class="entry-meta">Tutorial · 16 chapters · Software Engineering · <time datetime="2026-03-01">1 Mar 2026</time></p>
+  </a>
+</li><li class="entry">
+  <a class="entry-link" href="#">
+    <h3 class="entry-title">State machine design</h3>
+    <p class="entry-desc">Mental models for debugging complex systems: dig out the hidden state machines in your code, make impossible states unrepresentable, and debug by asking where expected and actual state diverged.</p>
+    <p class="entry-meta">Tutorial · Software Engineering · <time datetime="2026-02-03">3 Feb 2026</time></p>
+  </a>
+</li><li class="entry">
+  <a class="entry-link" href="#">
+    <h3 class="entry-title">Work-style assessment</h3>
+    <p class="entry-desc">Six questions that place you in one of four work archetypes: Organizer, Analyst, Connector or Visionary.</p>
+    <p class="entry-meta">Interactive · Software Engineering · <time datetime="2026-02-01">1 Feb 2026</time></p>
+  </a>
+</li></ul>
+    </section><section class="topic" aria-labelledby="t-food-and-nutrition">
+      <h3 class="topic-title" id="t-food-and-nutrition">Food &amp; Nutrition <span class="count">1</span></h3>
+      <ul class="entries"><li class="entry">
+  <a class="entry-link" href="#">
+    <h3 class="entry-title">Heal my gut</h3>
+    <p class="entry-desc">A gluten-free, low-starch food reference: what to eat freely, what to keep moderate, what to avoid, and swaps for the foods that are hardest to give up.</p>
+    <p class="entry-meta">Resource · Food &amp; Nutrition · <time datetime="2026-02-21">21 Feb 2026</time></p>
+  </a>
+</li></ul>
+    </section><section class="topic" aria-labelledby="t-travel-and-plans">
+      <h3 class="topic-title" id="t-travel-and-plans">Travel &amp; plans <span class="count">1</span></h3>
+      <ul class="entries"><li class="entry">
+  <a class="entry-link" href="#">
+    <h3 class="entry-title">Easter road trip: Good Friday</h3>
+    <p class="entry-desc">A Good Friday day trip from Wentworth Point to The Entrance on the NSW Central Coast, with two lookouts and a gluten-free friendly lunch on the way.</p>
+    <p class="entry-meta">Resource · Travel &amp; plans · <time datetime="2026-03-10">10 Mar 2026</time></p>
+  </a>
+</li></ul>
+    </section>
+  </section>
+</main>
+<footer class="colophon">
+  <div class="container colophon-row">
+    <p>Written and built by Hannah. Set in Newsreader and Schibsted Grotesk.</p>
+    <p><a href="browse.html">Browse</a> <a href="#">About</a> <a href="#">GitHub</a></p>
+  </div>
+</footer>
+</body>
+</html>

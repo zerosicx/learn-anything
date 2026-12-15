@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browse · Learn Anything (Indigo ink prototype)</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="style.css">
+<script src="../shared/site.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="container top-row">
+    <a class="wordmark" href="home.html"><span class="mono-mark">la</span>Learn Anything</a>
+    <nav class="nav" aria-label="Main">
+      <a class="pill" href="browse.html" aria-current="page">Browse</a>
+      <a class="pill hide-sm" href="#">About</a>
+      <button class="pill pill-line" type="button">Search <kbd class="hide-sm">⌘K</kbd></button>
+      <button class="pill pill-line" type="button" data-theme-toggle aria-label="Toggle theme">◐</button>
+    </nav>
+  </div>
+</header>
+<main class="container page">
+  <h1 class="page-title">Browse</h1>
+  <p class="lede">Tutorials, videos, resources and interactive pages, filtered by topic, format or tag.</p>
+  <div class="browse">
+    <aside class="filter-panel" aria-label="Filters">
+      <section><h2 class="label">Topic</h2><ul class="tags"><li><a class="tag is-on" href="#">Software Engineering <span class="tag-count">4</span></a></li><li><a class="tag" href="#">Food &amp; Nutrition <span class="tag-count">1</span></a></li><li><a class="tag" href="#">Travel &amp; plans <span class="tag-count">1</span></a></li></ul></section>
+      <section><h2 class="label">Format</h2><ul class="tags"><li><a class="tag" href="#">Tutorial <span class="tag-count">3</span></a></li><li><a class="tag" href="#">Resource <span class="tag-count">2</span></a></li><li><a class="tag" href="#">Interactive <span class="tag-count">1</span></a></li><li><a class="tag is-empty" href="#">Video <span class="tag-count">0</span></a></li></ul></section>
+      <section class="hide-mobile"><h2 class="label">Tags</h2><ul class="tags"><li><a class="tag" href="#">React</a></li><li><a class="tag" href="#">Architecture</a></li><li><a class="tag" href="#">Design Patterns</a></li><li><a class="tag" href="#">TypeScript</a></li><li><a class="tag" href="#">JavaScript</a></li><li><a class="tag" href="#">Performance</a></li><li><a class="tag" href="#">DSA</a></li><li><a class="tag" href="#">Gluten-Free</a></li><li><a class="tag" href="#">Detox</a></li><li><a class="tag" href="#">NSW</a></li><li><a class="tag" href="#">Road trip</a></li></ul></section>
+    </aside>
+    <section aria-label="Results">
+      <p class="results-meta">Showing 4 of 6 in <strong>Software Engineering</strong> <a href="#">Clear filters</a></p>
+      <ul class="cards cards-browse"><li class="card">
+  <a href="#">
+    <p class="stamp">Tutorial</p>
+    <h3 class="card-title">Lazy loading</h3>
+    <p class="card-desc">Don't load things until you actually need them: faster apps, less bandwidth and happier users, with dynamic import(), React.lazy and native image lazy loading.</p>
+    
+    <p class="card-meta">Software Engineering · <time datetime="2026-03-16">16 Mar 2026</time></p>
+  </a>
+</li><li class="card">
+  <a href="chapter.html">
+    <p class="stamp">Tutorial · 16 chapters</p>
+    <h3 class="card-title">Data Structures &amp; Algorithms in TypeScript</h3>
+    <p class="card-desc">The core data structures and algorithm patterns, explained from first principles with TypeScript code and live visualisers.</p>
+    
+    <p class="card-meta">Software Engineering · <time datetime="2026-03-01">1 Mar 2026</time></p>
+  </a>
+</li><li class="card">
+  <a href="#">
+    <p class="stamp">Tutorial</p>
+    <h3 class="card-title">State machine design</h3>
+    <p class="card-desc">Mental models for debugging complex systems: dig out the hidden state machines in your code, make impossible states unrepresentable, and debug by asking where expected and actual state diverged.</p>
+    
+    <p class="card-meta">Software Engineering · <time datetime="2026-02-03">3 Feb 2026</time></p>
+  </a>
+</li><li class="card">
+  <a href="#">
+    <p class="stamp">Interactive</p>
+    <h3 class="card-title">Work-style assessment</h3>
+    <p class="card-desc">Six questions that place you in one of four work archetypes: Organizer, Analyst, Connector or Visionary.</p>
+    
+    <p class="card-meta">Software Engineering · <time datetime="2026-02-01">1 Feb 2026</time></p>
+  </a>
+</li></ul>
+    </section>
+  </div>
+</main>
+<footer class="foot">
+  <div class="container foot-row">
+    <p>Made by Hannah, one explanation at a time.</p>
+    <p class="foot-links"><a href="browse.html">Browse</a><a href="#">About</a><a href="#">GitHub</a></p>
+  </div>
+</footer>
+</body>
+</html>

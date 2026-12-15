@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en-AU" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Home · Learn Anything (Filament prototype)</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="../vendor/lenis.css">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
+<script src="../vendor/gsap.min.js"></script>
+<script src="../vendor/ScrollTrigger.min.js"></script>
+<script src="../vendor/lenis.min.js"></script>
+<script type="module" src="landing.js"></script>
+</head>
+<body>
+<header class="bar">
+  <a class="mark" href="index.html"><span class="mark-star" aria-hidden="true"></span>Learn Anything</a>
+  <nav class="nav" aria-label="Main">
+    <a href="index.html" aria-current="page">Home</a>
+    <a href="chapter.html">DSA series</a>
+    
+  </nav>
+</header>
+<canvas class="sky" data-sky aria-hidden="true"></canvas>
+<div class="labels" aria-hidden="true"><div class="label" data-label="arrays"><span class="label-n">01</span>Arrays &amp; Hashing<span class="label-level" data-level></span></div><div class="label" data-label="two-pointers"><span class="label-n">02</span>Two Pointers<span class="label-level" data-level></span></div><div class="label" data-label="stacks"><span class="label-n">03</span>Stacks<span class="label-level" data-level></span></div><div class="label" data-label="binary-search"><span class="label-n">04</span>Binary Search<span class="label-level" data-level></span></div><div class="label" data-label="sliding-window"><span class="label-n">05</span>Sliding Window<span class="label-level" data-level></span></div><div class="label" data-label="linked-lists"><span class="label-n">06</span>Linked Lists<span class="label-level" data-level></span></div><div class="label" data-label="trees"><span class="label-n">07</span>Trees<span class="label-level" data-level></span></div><div class="label" data-label="tries"><span class="label-n">08</span>Tries<span class="label-level" data-level></span></div><div class="label" data-label="heap"><span class="label-n">09</span>Heap / Priority Queue<span class="label-level" data-level></span></div><div class="label" data-label="backtracking"><span class="label-n">10</span>Backtracking<span class="label-level" data-level></span></div><div class="label" data-label="graphs"><span class="label-n">11</span>Graphs<span class="label-level" data-level></span></div><div class="label" data-label="dp"><span class="label-n">12</span>Dynamic Programming<span class="label-level" data-level></span></div><div class="label" data-label="greedy"><span class="label-n">13</span>Greedy<span class="label-level" data-level></span></div><div class="label" data-label="intervals"><span class="label-n">14</span>Intervals<span class="label-level" data-level></span></div><div class="label" data-label="math"><span class="label-n">15</span>Math &amp; Geometry<span class="label-level" data-level></span></div><div class="label" data-label="bits"><span class="label-n">16</span>Bit Manipulation<span class="label-level" data-level></span></div></div>
+<div class="hud" data-hud aria-live="polite">
+  <p class="hud-title" data-hud-title>Breadth-first search</p>
+  <p class="hud-line" data-hud-line>Click any star to search from it.</p>
+  <div class="hud-bar"><span data-hud-bar></span></div>
+</div>
+<main>
+  <section class="hero">
+    <div class="container hero-inner">
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Free lessons by Hannah</p>
+      <h1 class="display">Tricky ideas, explained until they click.</h1>
+      <p class="lede">Free tutorials, short videos and hands-on pages by Hannah, for engineers and for anyone who is just curious.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="chapter.html">Start with arrays</a>
+        <a class="btn" href="#latest">See what is new</a>
+      </div>
+    </div>
+  </section>
+  <div class="story">
+    <section class="step">
+      <div class="container">
+        <div class="caption">
+          <p class="caption-n">01</p>
+          <h2 class="caption-title">Every idea leans on another.</h2>
+          <p class="caption-body">These are the sixteen chapters of the DSA series, wired by what you need to know first. Hover a star to read it. Drag to look around.</p>
+          
+        </div>
+      </div>
+    </section><section class="step">
+      <div class="container">
+        <div class="caption">
+          <p class="caption-n">02</p>
+          <h2 class="caption-title">Start anywhere and watch what it unlocks.</h2>
+          <p class="caption-body">This is breadth-first search, running on the map itself. Scroll to step through it level by level, or click any star to search from there.</p>
+          
+        </div>
+      </div>
+    </section><section class="step">
+      <div class="container">
+        <div class="caption">
+          <p class="caption-n">03</p>
+          <h2 class="caption-title">Then go deep, one chapter at a time.</h2>
+          <p class="caption-body">Arrays &amp; Hashing is where everything starts: contiguous memory, constant-time lookups and the hash map.</p>
+          <a class="btn btn-primary" href="chapter.html">Open chapter 1</a>
+        </div>
+      </div>
+    </section>
+  </div>
+  <section class="after" id="latest">
+    <div class="container after-grid">
+      <div>
+        <p class="eyebrow">Topics</p>
+        <h2 class="section-title">Mostly software, with a few detours into food and travel.</h2>
+        <ul class="topics"><li><span>Software Engineering</span><span class="topic-count">4</span></li><li><span>Food &amp; Nutrition</span><span class="topic-count">1</span></li><li><span>Travel &amp; plans</span><span class="topic-count">1</span></li></ul>
+      </div>
+      <div>
+        <p class="eyebrow">Latest</p>
+        <div class="cards"><a class="card" href="#">
+      <span class="card-meta">Tutorial · 16 Mar 2026</span>
+      <span class="card-title">Lazy loading</span>
+      <span class="card-desc">Don't load things until you actually need them: faster apps, less bandwidth and happier users, with dynamic import(), React.lazy and native image lazy loading.</span>
+    </a><a class="card" href="#">
+      <span class="card-meta">Resource · 10 Mar 2026</span>
+      <span class="card-title">Easter road trip: Good Friday</span>
+      <span class="card-desc">A Good Friday day trip from Wentworth Point to The Entrance on the NSW Central Coast, with two lookouts and a gluten-free friendly lunch on the way.</span>
+    </a><a class="card" href="chapter.html">
+      <span class="card-meta">Tutorial · 1 Mar 2026</span>
+      <span class="card-title">Data Structures &amp; Algorithms in TypeScript</span>
+      <span class="card-desc">The core data structures and algorithm patterns, explained from first principles with TypeScript code and live visualisers.</span>
+    </a><a class="card" href="#">
+      <span class="card-meta">Resource · 21 Feb 2026</span>
+      <span class="card-title">Heal my gut</span>
+      <span class="card-desc">A gluten-free, low-starch food reference: what to eat freely, what to keep moderate, what to avoid, and swaps for the foods that are hardest to give up.</span>
+    </a></div>
+      </div>
+    </div>
+    <footer class="foot container"><span>Learn Anything</span><span>Filament direction · prototype</span></footer>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home · Learn Anything (Lab notebook prototype)</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="style.css">
+<script src="../shared/site.js" defer></script>
+</head>
+<body>
+<header class="bar">
+  <div class="container bar-row">
+    <a class="wordmark" href="home.html"><span class="mark">la</span>Learn Anything</a>
+    <nav class="nav" aria-label="Main">
+      <a href="browse.html">Browse</a>
+      <a class="hide-sm" href="#">About</a>
+      <button class="search" type="button"><span class="hide-sm">Search</span><kbd>/</kbd></button>
+      <button class="theme" type="button" data-theme-toggle aria-label="Toggle theme"><span class="theme-dot"></span></button>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="container page hero">
+    <div class="hero-text">
+      <h1 class="display">Tricky ideas, explained until they click.</h1>
+      <p class="lede">Free tutorials, short videos and hands-on pages by Hannah, for engineers and for anyone who is just curious.</p>
+      <div class="actions"><a class="btn btn-ink" href="browse.html">Browse everything</a><a class="btn" href="#">About the site</a></div>
+    </div>
+    <aside class="hero-side">
+      <p class="label mono">popular</p>
+      <ul class="chips"><li><a class="chip" href="browse.html">React</a></li><li><a class="chip" href="browse.html">Architecture</a></li><li><a class="chip" href="browse.html">Design Patterns</a></li><li><a class="chip" href="browse.html">Detox</a></li></ul>
+      <p class="label mono">topics</p>
+      <ul class="topics"><li><a href="browse.html"><span>Software Engineering</span><span class="mono">04</span></a></li><li><a href="browse.html"><span>Food &amp; Nutrition</span><span class="mono">01</span></a></li><li><a href="browse.html"><span>Travel &amp; plans</span><span class="mono">01</span></a></li></ul>
+    </aside>
+  </section>
+
+  <section class="container bench" aria-labelledby="bench-title">
+    <div class="bench-head">
+      <h2 id="bench-title" class="mono">bench / how does an array grow?</h2>
+      <a class="mono" href="chapter.html">open chapter 01</a>
+    </div>
+    <div class="viz" data-viz>
+  <div class="viz-head">
+    <h3 class="viz-title">Try it: push and pop</h3>
+    <p class="viz-desc">Push values until the array is full and watch it double in size. Each cell is one element.</p>
+  </div>
+  <div class="viz-controls">
+    <label class="sr-only" for="viz-value">Value to push</label>
+    <input id="viz-value" class="viz-input" data-viz-input type="number" inputmode="numeric" min="0" max="99" value="16">
+    <button class="viz-btn viz-btn-primary" data-viz-push type="button">Push</button>
+    <button class="viz-btn" data-viz-pop type="button">Pop</button>
+    <button class="viz-btn viz-btn-quiet" data-viz-reset type="button">Reset</button>
+  </div>
+  <div class="viz-cells" data-viz-cells aria-live="polite"></div>
+  <ol class="viz-log" data-viz-log aria-label="Operation log"></ol>
+  <p class="viz-status" data-viz-status></p>
+</div>
+  </section>
+
+  <section class="container section" aria-labelledby="latest">
+    <div class="section-head"><h2 id="latest" class="section-title">Latest entries</h2><a class="btn" href="browse.html">See everything</a></div>
+    <table class="register">
+  <thead><tr><th>Date</th><th>Entry</th><th>Format</th><th>Topic</th></tr></thead>
+  <tbody><tr>
+  <td class="mono cell-date"><time datetime="2026-03-16">2026-03-16</time></td>
+  <td><a class="row-title" href="#">Lazy loading</a><p class="row-desc">Don't load things until you actually need them: faster apps, less bandwidth and happier users, with dynamic import(), React.lazy and native image lazy loading.</p></td>
+  <td class="mono">tutorial</td>
+  <td class="mono">se</td>
+</tr><tr>
+  <td class="mono cell-date"><time datetime="2026-03-10">2026-03-10</time></td>
+  <td><a class="row-title" href="#">Easter road trip: Good Friday</a><p class="row-desc">A Good Friday day trip from Wentworth Point to The Entrance on the NSW Central Coast, with two lookouts and a gluten-free friendly lunch on the way.</p></td>
+  <td class="mono">resource</td>
+  <td class="mono">travel</td>
+</tr><tr>
+  <td class="mono cell-date"><time datetime="2026-03-01">2026-03-01</time></td>
+  <td><a class="row-title" href="chapter.html">Data Structures &amp; Algorithms in TypeScript</a><p class="row-desc">The core data structures and algorithm patterns, explained from first principles with TypeScript code and live visualisers.</p></td>
+  <td class="mono">tutorial ×16</td>
+  <td class="mono">se</td>
+</tr><tr>
+  <td class="mono cell-date"><time datetime="2026-02-21">2026-02-21</time></td>
+  <td><a class="row-title" href="#">Heal my gut</a><p class="row-desc">A gluten-free, low-starch food reference: what to eat freely, what to keep moderate, what to avoid, and swaps for the foods that are hardest to give up.</p></td>
+  <td class="mono">resource</td>
+  <td class="mono">food</td>
+</tr><tr>
+  <td class="mono cell-date"><time datetime="2026-02-03">2026-02-03</time></td>
+  <td><a class="row-title" href="#">State machine design</a><p class="row-desc">Mental models for debugging complex systems: dig out the hidden state machines in your code, make impossible states unrepresentable, and debug by asking where expected and actual state diverged.</p></td>
+  <td class="mono">tutorial</td>
+  <td class="mono">se</td>
+</tr><tr>
+  <td class="mono cell-date"><time datetime="2026-02-01">2026-02-01</time></td>
+  <td><a class="row-title" href="#">Work-style assessment</a><p class="row-desc">Six questions that place you in one of four work archetypes: Organizer, Analyst, Connector or Visionary.</p></td>
+  <td class="mono">interactive</td>
+  <td class="mono">se</td>
+</tr></tbody>
+</table>
+  </section>
+</main>
+<footer class="foot">
+  <div class="container foot-row">
+    <p>Learn Anything. Notes kept by Hannah, published as they are finished.</p>
+    <p class="foot-links"><a href="browse.html">Browse</a><a href="#">About</a><a href="#">GitHub</a></p>
+  </div>
+</footer>
+</body>
+</html>
